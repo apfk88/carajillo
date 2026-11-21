@@ -1,527 +1,355 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Carajillo – Such a Great Drink</title>
-        <meta
-            name="description"
-            content="Carajillos are a great drink. Learn how to make the perfect carajillo with espresso and Licor 43."
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#30251b" />
+    <meta
+      name="description"
+      content="A seaside café, a song, and a carajillo. Make one with equal parts espresso and Licor 43."
+    />
+    <title>Carajillo, Carajillo · Such a Great Drink</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%233d4c37'/%3E%3Cpath fill='%23efcd83' d='M13 22h38l-4 29H17z'/%3E%3Cpath fill='%23693c25' d='M17 28h30l-3 19H20z'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/cormorant-medium.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/cormorant-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="cafe.css" />
+    <script defer src="music.js"></script>
+    <script defer src="ambience.js"></script>
+    <script defer src="cafe.js"></script>
+    <script defer src="recipe-art.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path
+          d="M7 4.9c0-.6.7-1 1.2-.7l12 7.1c.5.3.5 1.1 0 1.4l-12 7.1c-.5.3-1.2-.1-1.2-.7z"
+          fill="currentColor"
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500&display=swap"
-            rel="stylesheet"
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path
+          d="M7 5v14m10-14v14"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
         />
-        <style>
-            :root {
-                --color-cream: #f5f0e8;
-                --color-espresso: #1a1612;
-                --color-caramel: #c4883a;
-                --color-amber: #e8a84c;
-                --color-warm-brown: #3d2e24;
-                --color-soft-gold: #d4a853;
-                --font-serif: "Cormorant Garamond", Georgia, serif;
-                --font-sans: "DM Sans", system-ui, sans-serif;
-            }
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 6C9.8 4.5 6 4 3 5v13c3-.9 6.8-.5 9 1 2.2-1.5 6-1.9 9-1V5c-3-1-6.8-.5-9 1z"
+          />
+          <path d="M12 6v13" />
+        </g>
+      </symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24">
+        <path
+          d="M2 11c2.5-5 4.2-5 6.7 0s4.2 5 6.6 0 4.2-5 6.7 0M2 16c2.5-5 4.2-5 6.7 0s4.2 5 6.6 0 4.2-5 6.7 0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 42 42">
+        <g
+          stroke="currentColor"
+          stroke-width="1.7"
+          fill="none"
+          stroke-linecap="round"
+        >
+          <path
+            d="M4 29h34m-30 5h22M11 28a10 10 0 0 1 20 0M21 4v7M8 10l5 5m16 0 5-5M3 20l6 2m24 0 6-2"
+          />
+        </g>
+      </symbol>
+    </svg>
 
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-            }
+    <a class="skip-link" href="#recipe">Skip to the recipe</a>
+    <main>
+      <section class="scene" id="cafe" aria-labelledby="cafe-title">
+        <picture class="painting">
+          <source
+            media="(max-width: 700px) and (max-aspect-ratio: 1/1), (max-aspect-ratio: 4/5)"
+            srcset="assets/cafe-portrait.webp"
+          />
+          <img
+            id="cafe-art"
+            src="assets/cafe.webp"
+            alt="A glass of carajillo at a vine-covered café overlooking a harbor at sunset."
+            width="1672"
+            height="941"
+            fetchpriority="high"
+          />
+        </picture>
+        <canvas id="ambience" aria-hidden="true"></canvas>
+        <div class="shade" aria-hidden="true"></div>
 
-            html {
-                scroll-behavior: smooth;
-            }
-
-            body {
-                font-family: var(--font-sans);
-                background: var(--color-espresso);
-                color: var(--color-cream);
-                line-height: 1.6;
-                overflow-x: hidden;
-            }
-
-            /* Ambient background */
-            .bg-pattern {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                pointer-events: none;
-                z-index: 0;
-                background:
-                    radial-gradient(
-                        ellipse 80% 50% at 20% 40%,
-                        rgba(196, 136, 58, 0.06) 0%,
-                        transparent 50%
-                    ),
-                    radial-gradient(
-                        ellipse 60% 40% at 80% 60%,
-                        rgba(212, 168, 83, 0.05) 0%,
-                        transparent 50%
-                    ),
-                    radial-gradient(
-                        ellipse 50% 30% at 50% 90%,
-                        rgba(232, 168, 76, 0.04) 0%,
-                        transparent 50%
-                    );
-            }
-
-            /* ========================================
-       HERO SECTION
-    ======================================== */
-            .hero {
-                position: relative;
-                z-index: 1;
-                min-height: 100vh;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                text-align: center;
-                padding: 100px 32px 80px;
-            }
-
-            .hero-image {
-                width: 100%;
-                max-width: 360px;
-                margin-bottom: 48px;
-                border-radius: 16px;
-                overflow: hidden;
-                box-shadow:
-                    0 40px 80px rgba(0, 0, 0, 0.5),
-                    0 0 0 1px rgba(196, 136, 58, 0.15);
-                animation: fadeUp 0.8s ease-out;
-            }
-
-            .hero-image img {
-                width: 100%;
-                height: auto;
-                display: block;
-            }
-
-            .hero h1 {
-                font-family: var(--font-serif);
-                font-size: clamp(2.5rem, 8vw, 5rem);
-                font-weight: 500;
-                color: var(--color-cream);
-                margin-bottom: 32px;
-                letter-spacing: -0.02em;
-                line-height: 1.1;
-                animation: fadeUp 0.8s ease-out 0.1s both;
-            }
-
-            .hero h1 span {
-                color: var(--color-caramel);
-                font-style: italic;
-            }
-
-            .poem {
-                font-family: var(--font-serif);
-                font-size: clamp(1.05rem, 2vw, 1.25rem);
-                font-style: italic;
-                color: rgba(245, 240, 232, 0.75);
-                max-width: 480px;
-                line-height: 2;
-                animation: fadeUp 0.8s ease-out 0.2s both;
-            }
-
-            .scroll-hint {
-                position: absolute;
-                bottom: 32px;
-                left: 50%;
-                transform: translateX(-50%);
-                animation:
-                    fadeUp 0.8s ease-out 0.4s both,
-                    bounce 2.5s ease-in-out 1.5s infinite;
-            }
-
-            .scroll-hint svg {
-                width: 28px;
-                height: 28px;
-                stroke: var(--color-caramel);
-                opacity: 0.5;
-            }
-
-            /* ========================================
-       CONTENT SECTIONS
-    ======================================== */
-            .content-section {
-                position: relative;
-                z-index: 1;
-                padding: 100px 32px;
-                border-top: 1px solid rgba(196, 136, 58, 0.1);
-            }
-
-            .content-section:nth-child(odd) {
-                background: rgba(61, 46, 36, 0.2);
-            }
-
-            .section-inner {
-                max-width: 1100px;
-                margin: 0 auto;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 64px;
-                align-items: center;
-            }
-
-            .section-inner.reverse {
-                direction: rtl;
-            }
-
-            .section-inner.reverse > * {
-                direction: ltr;
-            }
-
-            .section-image {
-                border-radius: 12px;
-                overflow: hidden;
-                box-shadow:
-                    0 24px 48px rgba(0, 0, 0, 0.35),
-                    0 0 0 1px rgba(196, 136, 58, 0.1);
-            }
-
-            .section-image img {
-                width: 100%;
-                height: auto;
-                display: block;
-            }
-
-            .section-image.cropped {
-                max-height: 360px;
-            }
-
-            .section-image.cropped img {
-                height: 100%;
-                object-fit: cover;
-                object-position: center 70%;
-            }
-
-            .section-text {
-                padding: 16px 0;
-            }
-
-            .section-text h2 {
-                font-family: var(--font-serif);
-                font-size: clamp(1.75rem, 4vw, 2.5rem);
-                font-weight: 500;
-                color: var(--color-cream);
-                margin-bottom: 20px;
-                letter-spacing: -0.01em;
-                line-height: 1.2;
-            }
-
-            .section-text p {
-                font-family: var(--font-serif);
-                font-size: clamp(1.05rem, 1.5vw, 1.2rem);
-                color: rgba(245, 240, 232, 0.8);
-                line-height: 1.8;
-            }
-
-            /* Recipe styling */
-            .recipe {
-                margin-top: 24px;
-                padding: 24px 28px;
-                background: linear-gradient(
-                    135deg,
-                    rgba(196, 136, 58, 0.12) 0%,
-                    rgba(61, 46, 36, 0.3) 100%
-                );
-                border: 1px solid rgba(196, 136, 58, 0.2);
-                border-radius: 12px;
-            }
-
-            .recipe p {
-                font-family: var(--font-serif);
-                font-size: clamp(1rem, 1.3vw, 1.1rem);
-                line-height: 1.9;
-            }
-
-            .recipe strong {
-                color: var(--color-amber);
-                font-weight: 600;
-            }
-
-            /* ========================================
-       CTA SECTION
-    ======================================== */
-            .cta-section {
-                position: relative;
-                z-index: 1;
-                text-align: center;
-                padding: 140px 32px;
-                background: linear-gradient(
-                    180deg,
-                    rgba(61, 46, 36, 0.4) 0%,
-                    var(--color-warm-brown) 100%
-                );
-                border-top: 1px solid rgba(196, 136, 58, 0.1);
-            }
-
-            .cta-section h2 {
-                font-family: var(--font-serif);
-                font-size: clamp(2rem, 5vw, 3.5rem);
-                font-weight: 500;
-                font-style: italic;
-                color: var(--color-cream);
-                letter-spacing: -0.01em;
-            }
-
-            .cta-section h2::after {
-                content: "";
-                display: block;
-                width: 60px;
-                height: 2px;
-                background: var(--color-caramel);
-                margin: 28px auto 0;
-                opacity: 0.6;
-            }
-
-            /* ========================================
-       FOOTER
-    ======================================== */
-            footer {
-                position: relative;
-                z-index: 1;
-                text-align: center;
-                padding: 32px 24px;
-                background: var(--color-warm-brown);
-                border-top: 1px solid rgba(196, 136, 58, 0.08);
-            }
-
-            footer p {
-                font-family: var(--font-sans);
-                font-size: 0.8rem;
-                color: rgba(245, 240, 232, 0.4);
-                letter-spacing: 0.02em;
-            }
-
-            /* ========================================
-       ANIMATIONS
-    ======================================== */
-            @keyframes fadeUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(24px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            @keyframes bounce {
-                0%,
-                100% {
-                    transform: translateX(-50%) translateY(0);
-                }
-                50% {
-                    transform: translateX(-50%) translateY(6px);
-                }
-            }
-
-            .fade-in {
-                opacity: 0;
-                transform: translateY(32px);
-                transition:
-                    opacity 0.7s ease-out,
-                    transform 0.7s ease-out;
-            }
-
-            .fade-in.visible {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-            /* ========================================
-       RESPONSIVE
-    ======================================== */
-            @media (max-width: 800px) {
-                .hero {
-                    padding: 80px 24px 60px;
-                    min-height: auto;
-                    padding-bottom: 100px;
-                }
-
-                .hero-image {
-                    max-width: 280px;
-                    margin-bottom: 36px;
-                }
-
-                .content-section {
-                    padding: 72px 24px;
-                }
-
-                .section-inner {
-                    grid-template-columns: 1fr;
-                    gap: 32px;
-                    max-width: 500px;
-                }
-
-                .section-inner.reverse {
-                    direction: ltr;
-                }
-
-                .section-text {
-                    text-align: center;
-                    padding: 0;
-                }
-
-                .recipe {
-                    text-align: left;
-                }
-
-                .cta-section {
-                    padding: 100px 24px;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <div class="bg-pattern"></div>
-
-        <!-- Hero -->
-        <header class="hero">
-            <div class="hero-image">
-                <img
-                    src="hero.webp"
-                    alt="A carajillo cocktail with Licor 43, moka pot, and coffee beans"
-                />
-            </div>
-            <h1>Carajillos are a <span>great drink</span></h1>
-            <div class="poem">
-                <p>
-                    In twilight's glow or morning's blink,<br />
-                    In buzzing cafes or by the sink,<br />
-                    When coffee meets 43's bold ink,<br />
-                    A carajillo whispers, "such a great drink."
-                </p>
-            </div>
-            <div class="scroll-hint">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path
-                        d="M12 5v14M5 12l7 7 7-7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
-                </svg>
-            </div>
+        <header class="masthead">
+          <a class="wordmark" href="#cafe"
+            ><svg aria-hidden="true"><use href="#i-sun" /></svg>Such a Great
+            Drink</a
+          >
+          <a class="recipe-link" href="#recipe"
+            ><svg aria-hidden="true"><use href="#i-book" /></svg>The recipe</a
+          >
         </header>
+        <div class="invitation">
+          <h1 id="cafe-title">Carajillo,<br /><em>Carajillo.</em></h1>
+          <p>
+            Espresso, Licor 43, and the last<br class="desktop-break" />
+            little bit of sunlight.
+          </p>
+          <button class="song-button" type="button" data-song-toggle>
+            <svg class="when-paused" aria-hidden="true">
+              <use href="#i-play" />
+            </svg>
+            <svg class="when-playing" aria-hidden="true">
+              <use href="#i-pause" />
+            </svg>
+            <span data-song-label>Play the song</span>
+            <span class="button-duration" data-song-duration aria-hidden="true"
+              >2:51</span
+            >
+          </button>
+          <div class="hero-seek">
+            <span data-song-elapsed>0:00</span
+            ><input
+              type="range"
+              data-song-range
+              aria-label="Song position"
+              min="0"
+              max="171"
+              value="0"
+            /><span data-song-duration>2:51</span>
+          </div>
+        </div>
+        <div class="scene-foot">
+          <a class="scroll-link" href="#recipe"
+            ><span class="down-mark" aria-hidden="true">↓</span> Make a
+            carajillo</a
+          >
+          <button
+            class="motion-toggle"
+            id="motion-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Pause animation"
+          >
+            <svg aria-hidden="true"><use href="#i-wave" /></svg
+            ><span>Pause motion</span>
+          </button>
+        </div>
+      </section>
 
-        <!-- Easy to Make -->
-        <section class="content-section">
-            <div class="section-inner fade-in">
-                <div class="section-image">
-                    <img
-                        src="easy.webp"
-                        alt="A beautifully crafted carajillo with foam and coffee beans"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="section-text">
-                    <h2>Easy to make</h2>
-                    <p>
-                        No fancy equipment needed. Just two ingredients and a
-                        shaker.
-                    </p>
-                    <div class="recipe">
-                        <p>
-                            Shake <strong>2 oz. espresso</strong> with
-                            <strong>2 oz. Licor 43</strong> and strain into a
-                            rocks glass over ice or into a chilled coupe. Add a
-                            coffee bean garnish if you're feeling fancy.
-                        </p>
-                    </div>
-                </div>
+      <section class="recipe" id="recipe" aria-labelledby="recipe-title">
+        <div class="recipe-inner">
+          <header class="recipe-heading">
+            <h2 id="recipe-title">The house <em>recipe.</em></h2>
+            <p class="ingredients">
+              <strong>2 oz</strong> espresso <span>+</span>
+              <strong>2 oz</strong> Licor 43
+            </p>
+          </header>
+
+          <figure class="step-art" data-step="brew">
+            <img
+              id="step-brew"
+              src="assets/brew.webp"
+              loading="lazy"
+              width="1050"
+              height="700"
+              alt="Espresso flowing into a blue and white ceramic cup."
+            />
+            <img
+              id="step-shake"
+              src="assets/shake.webp"
+              loading="lazy"
+              width="1050"
+              height="700"
+              alt="A bartender shaking a chilled silver shaker."
+              aria-hidden="true"
+            />
+            <img
+              id="step-serve"
+              src="assets/serve.webp"
+              loading="lazy"
+              width="1050"
+              height="700"
+              alt="A stream of carajillo falling through a strainer over ice."
+              aria-hidden="true"
+            />
+            <canvas id="recipe-animation" aria-hidden="true"></canvas>
+          </figure>
+
+          <div class="method">
+            <div class="step-tabs" role="tablist" aria-label="Recipe steps">
+              <button
+                role="tab"
+                type="button"
+                id="tab-brew"
+                aria-selected="true"
+                aria-controls="method-brew"
+                data-select="brew"
+              >
+                Brew
+              </button>
+              <button
+                role="tab"
+                type="button"
+                id="tab-shake"
+                aria-selected="false"
+                aria-controls="method-shake"
+                data-select="shake"
+                tabindex="-1"
+              >
+                Shake
+              </button>
+              <button
+                role="tab"
+                type="button"
+                id="tab-serve"
+                aria-selected="false"
+                aria-controls="method-serve"
+                data-select="serve"
+                tabindex="-1"
+              >
+                Serve
+              </button>
             </div>
-        </section>
-
-        <!-- Decaf -->
-        <section class="content-section">
-            <div class="section-inner reverse fade-in">
-                <div class="section-image cropped">
-                    <img
-                        src="decaf.webp"
-                        alt="Fresh espresso being pulled from a machine"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="section-text">
-                    <h2>Just as good decaf</h2>
-                    <p>
-                        Use decaf espresso instead of regular to fit your
-                        lifestyle. Same smooth taste, no late-night regrets.
-                    </p>
-                </div>
+            <div
+              class="step-panel"
+              role="tabpanel"
+              id="method-brew"
+              aria-labelledby="tab-brew"
+              tabindex="0"
+            >
+              <h3>Pull the espresso.</h3>
+              <p>
+                Brew 2 oz of espresso. Go decaf if it’s late. The measure stays
+                the same.
+              </p>
             </div>
-        </section>
-
-        <!-- Variations -->
-        <section class="content-section">
-            <div class="section-inner fade-in">
-                <div class="section-image">
-                    <img
-                        src="variations.webp"
-                        alt="Smoking a cocktail glass with herbs and fire"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="section-text">
-                    <h2>Not afraid to go crazy</h2>
-                    <p>
-                        Add spices, smoke the glass, or splash in some tequila
-                        or brandy. You can add up to
-                        <strong>2 oz.</strong> of extra liquor and barely
-                        disturb the harmony of the flavors. The carajillo is
-                        your canvas.
-                    </p>
-                </div>
+            <div
+              class="step-panel"
+              role="tabpanel"
+              id="method-shake"
+              aria-labelledby="tab-shake"
+              tabindex="0"
+              hidden
+            >
+              <h3>Shake with ice.</h3>
+              <p>
+                Add the espresso and 2 oz of Licor 43 to a shaker with ice.
+                Shake hard until the tin feels cold.
+              </p>
             </div>
-        </section>
-
-        <!-- CTA -->
-        <section class="cta-section">
-            <div class="fade-in">
-                <h2>What are you waiting for?</h2>
+            <div
+              class="step-panel"
+              role="tabpanel"
+              id="method-serve"
+              aria-labelledby="tab-serve"
+              tabindex="0"
+              hidden
+            >
+              <h3>Pour it slowly.</h3>
+              <p>
+                Strain over fresh ice in a rocks glass, or into a chilled coupe.
+                Give the foam a moment to settle.
+              </p>
             </div>
-        </section>
-
-        <!-- Footer -->
-        <footer>
-            <p>© Such a Great Drink, Inc.</p>
-        </footer>
-
-        <script>
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add("visible");
-                        }
-                    });
-                },
-                { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
-            );
-
-            document
-                .querySelectorAll(".fade-in")
-                .forEach((el) => observer.observe(el));
-        </script>
-        <script>
-            window.va =
-                window.va ||
-                function () {
-                    (window.vaq = window.vaq || []).push(arguments);
-                };
-        </script>
-        <script
-            defer
-            src="https://cdn.vercel-insights.com/v1/script.js"
-        ></script>
-    </body>
+            <details class="bar-notes">
+              <summary>
+                A few variations<span aria-hidden="true"></span>
+              </summary>
+              <p>
+                Try a pinch of cinnamon, smoke the glass, or add a splash of
+                tequila or brandy. A single coffee bean makes a good garnish.
+              </p>
+            </details>
+            <noscript
+              ><p>
+                Combine the espresso and Licor 43 in a shaker with ice. Shake
+                until cold, then strain over fresh ice or into a chilled coupe.
+              </p></noscript
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>© Such a Great Drink, Inc.</span
+      ><a href="#cafe">Back to the café ↑</a>
+    </footer>
+    <aside class="mini-player" aria-label="Song player" hidden>
+      <button
+        class="mini-toggle"
+        type="button"
+        data-song-toggle
+        aria-label="Play Carajillo Carajillo"
+      >
+        <svg class="when-paused" aria-hidden="true"><use href="#i-play" /></svg>
+        <svg class="when-playing" aria-hidden="true">
+          <use href="#i-pause" />
+        </svg>
+      </button>
+      <div class="mini-track">
+        <span>Carajillo Carajillo</span
+        ><input
+          type="range"
+          data-song-range
+          aria-label="Song position"
+          min="0"
+          max="171"
+          value="0"
+        />
+      </div>
+      <span class="mini-time" data-song-elapsed>0:00</span>
+    </aside>
+    <p class="song-status" role="status" data-song-status></p>
+    <audio
+      id="song"
+      src="assets/carajillo-carajillo.mp3"
+      preload="metadata"
+    ></audio>
+    <noscript
+      ><audio
+        class="native-player"
+        controls
+        src="assets/carajillo-carajillo.mp3"
+        preload="none"
+        aria-label="Carajillo Carajillo"
+      ></audio>
+      <style>
+        .song-button,
+        .step-tabs,
+        .motion-toggle {
+          display: none;
+        }
+      </style></noscript
+    >
+  </body>
 </html>

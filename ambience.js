@@ -14,12 +14,12 @@
       return seed / 4294967296;
     }
 
-    const glints = Array.from({ length: 34 }, () => ({
+    const glints = Array.from({ length: 45 }, () => ({
       x: random(),
       y: random(),
-      length: 0.002 + random() * 0.009,
+      length: 0.002 + random() * 0.014,
       phase: random() * tau,
-      rate: 0.55 + random() * 1.1,
+      rate: 0.78 + random() * 1.25,
     }));
     const motes = Array.from({ length: 11 }, () => ({
       x: 0.08 + 0.87 * random(),
@@ -32,10 +32,13 @@
       { offset: 0.62, height: 0.07, period: 29, color: "#edc5a0" },
       { offset: 0.84, height: 0.24, period: 35, color: "#c97d65" },
     ];
-    const flock = [
-      { x: 0, y: 0, size: 1, phase: 0 },
-      { x: 0.046, y: -0.019, size: 0.72, phase: 1.6 },
-      { x: 0.086, y: 0.007, size: 0.56, phase: 3.3 },
+    // One bird passes close to the café. Three lighter birds travel across
+    // the harbor in a loose formation, on a slower, separate flight path.
+    const gulls = [
+      { depth: 0.34, lag: 1.65, lift: 0.035, beat: 3.1 },
+      { depth: 0.46, lag: 0.82, lift: 0.016, beat: 1.4 },
+      { depth: 0.59, lag: 0, lift: 0.042, beat: 0.5 },
+      { depth: 1, lag: 0, lift: 0, beat: 1 },
     ];
     let width = 0;
     let height = 0;
@@ -50,6 +53,7 @@
     let artLeft = 0;
     let artTop = 0;
     let patches = [];
+    let sprigs = [];
     let patchSource = "";
     let twilight = 0;
     let nightPainting = null;
@@ -57,9 +61,49 @@
     // These coordinates refer to the two paintings, before the responsive crop.
     const landscapeSet = {
       water: [0.411, 0.615, 0.457, 0.519],
-      sky: [0.494, 0.777, 0.324],
+      flight: [0.372, 0.944, 0.275, 0.085],
+      sprigs: [
+        {
+          box: [0.579, 0.096, 0.083, 0.091],
+          outline: [
+            [0.579, 0.096],
+            [0.608, 0.096],
+            [0.659, 0.127],
+            [0.659, 0.18],
+            [0.638, 0.18],
+            [0.586, 0.141],
+          ],
+          travel: 0.014,
+        },
+        {
+          box: [0.477, 0.136, 0.079, 0.141],
+          outline: [
+            [0.481, 0.144],
+            [0.507, 0.136],
+            [0.545, 0.145],
+            [0.556, 0.18],
+            [0.554, 0.233],
+            [0.517, 0.276],
+            [0.489, 0.275],
+            [0.477, 0.205],
+          ],
+          travel: 0.014,
+        },
+        {
+          box: [0.397, 0.345, 0.045, 0.098],
+          outline: [
+            [0.402, 0.347],
+            [0.433, 0.345],
+            [0.442, 0.382],
+            [0.426, 0.44],
+            [0.401, 0.443],
+            [0.398, 0.391],
+          ],
+          travel: 0.01,
+        },
+      ],
+      wall: [0.024, 0.171, 0.34, 0.558],
       spout: [0.891, 0.49],
-      glass: [0.647, 0.646, 0.14, 0.19],
       windows: [
         [0.6872, 0.492],
         [0.6645, 0.5579],
@@ -74,11 +118,6 @@
         [0.547, 0.265],
         [0.819, 0.191],
         [0.628, 0.271],
-      ],
-      foam: [
-        [0.677, 0.651],
-        [0.741, 0.653],
-        [0.771, 0.649],
       ],
       patches: [
         // The cloud crown, the lower shelf and the thin streak over the sun.
@@ -117,9 +156,49 @@
     };
     const portraitSet = {
       water: [0.151, 0.511, 0.572, 0.617],
-      sky: [0.184, 0.762, 0.493],
+      flight: [0.071, 1.006, 0.478, 0.049],
+      sprigs: [
+        {
+          box: [0.489, 0.35, 0.124, 0.059],
+          outline: [
+            [0.492, 0.35],
+            [0.534, 0.35],
+            [0.612, 0.375],
+            [0.61, 0.409],
+            [0.56, 0.401],
+            [0.492, 0.379],
+          ],
+          travel: 0.022,
+        },
+        {
+          box: [0.296, 0.39, 0.123, 0.065],
+          outline: [
+            [0.301, 0.39],
+            [0.36, 0.39],
+            [0.4, 0.394],
+            [0.419, 0.43],
+            [0.399, 0.454],
+            [0.336, 0.447],
+            [0.3, 0.429],
+          ],
+          travel: 0.021,
+        },
+        {
+          box: [0.106, 0.442, 0.151, 0.058],
+          outline: [
+            [0.109, 0.445],
+            [0.162, 0.442],
+            [0.221, 0.445],
+            [0.256, 0.463],
+            [0.248, 0.497],
+            [0.185, 0.5],
+            [0.113, 0.488],
+          ],
+          travel: 0.018,
+        },
+      ],
+      wall: [0.07, 0.048, 0.493, 0.174],
       spout: [0.889, 0.601],
-      glass: [0.547, 0.745, 0.318, 0.138],
       windows: [
         [0.5894, 0.596],
         [0.5576, 0.6344],
@@ -134,11 +213,6 @@
         [0.454, 0.456],
         [0.875, 0.428],
         [0.574, 0.461],
-      ],
-      foam: [
-        [0.605, 0.752],
-        [0.684, 0.754],
-        [0.794, 0.749],
       ],
       patches: [
         {
@@ -244,12 +318,257 @@
       return plate;
     }
 
+    function prepareSprig(spec) {
+      const [left, top, w, h] = spec.box;
+      const sw = Math.ceil(artwork.naturalWidth * w);
+      const sh = Math.ceil(artwork.naturalHeight * h);
+      const surface = () => {
+        const c = document.createElement("canvas");
+        c.width = sw;
+        c.height = sh;
+        return c;
+      };
+      const sample = surface();
+      const ctx = sample.getContext("2d", { willReadFrequently: true });
+      ctx.beginPath();
+      for (let i = 0; i < spec.outline.length; i++) {
+        const [x, y] = spec.outline[i];
+        const px = ((x - left) / w) * sw,
+          py = ((y - top) / h) * sh;
+        if (i) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      const outline = ctx.getImageData(0, 0, sw, sh).data;
+      function pixels(image) {
+        const iw = image.naturalWidth || image.width,
+          ih = image.naturalHeight || image.height;
+        ctx.clearRect(0, 0, sw, sh);
+        ctx.drawImage(image, left * iw, top * ih, w * iw, h * ih, 0, 0, sw, sh);
+        return ctx.getImageData(0, 0, sw, sh);
+      }
+      let source;
+      try {
+        source = pixels(artwork);
+      } catch (error) {
+        if (error.name === "SecurityError") return null;
+        throw error;
+      }
+      const count = sw * sh;
+      const mask = new Uint8ClampedArray(count);
+      const nearest = new Int32Array(count).fill(-1);
+      const queue = new Uint32Array(count);
+      let head = 0,
+        tail = 0;
+      for (let i = 0; i < count; i++) {
+        const [r, g, b] = source.data.subarray(4 * i, 4 * i + 3);
+        // These shoots are in front of open, peach-colored sky. Petals are
+        // magenta and leaves olive; keep the pigment edges fractional.
+        const foliage = Math.min(
+          (g - b - 12) / 19,
+          (191 - g) / 30,
+          (225 - r) / 28,
+        );
+        const petal = Math.min(
+          (r - g - 43) / 30,
+          (158 - g) / 22,
+          (b - g + 22) / 24,
+        );
+        mask[i] = Math.min(1, Math.max(0, foliage, petal)) * outline[4 * i + 3];
+        if (mask[i] < 14 && r > 136 && g > 94 && b > 65) {
+          nearest[i] = i;
+          queue[tail++] = i;
+        }
+      }
+      if (!tail) return null;
+      // Recover the handful of background pixels exposed as a leaf swings.
+      // Only pixels hidden by that leaf are painted back into the sky.
+      function visit(i, from) {
+        if (nearest[i] !== -1) return;
+        nearest[i] = nearest[from];
+        queue[tail++] = i;
+      }
+      while (head < tail) {
+        const i = queue[head++],
+          x = i % sw;
+        if (x) visit(i - 1, i);
+        if (x < sw - 1) visit(i + 1, i);
+        if (i >= sw) visit(i - sw, i);
+        if (i < count - sw) visit(i + sw, i);
+      }
+      function plates(rgba) {
+        const clean = surface(),
+          leaves = surface();
+        const cleanPen = clean.getContext("2d"),
+          leafPen = leaves.getContext("2d");
+        const background = cleanPen.createImageData(sw, sh);
+        const cutout = leafPen.createImageData(sw, sh);
+        for (let i = 0; i < count; i++) {
+          const a = mask[i];
+          if (!a) continue;
+          const q = 4 * i,
+            donor = 4 * nearest[i];
+          for (let channel = 0; channel < 3; channel++) {
+            cutout.data[q + channel] = rgba.data[q + channel];
+            background.data[q + channel] = rgba.data[donor + channel];
+          }
+          background.data[q + 3] = a;
+          cutout.data[q + 3] = a;
+        }
+        cleanPen.putImageData(background, 0, 0);
+        leafPen.putImageData(cutout, 0, 0);
+        return { leaves, clean };
+      }
+      const day = plates(source);
+      const shade = surface(),
+        shadePen = shade.getContext("2d");
+      shadePen.shadowColor = "rgba(58,38,34,.94)";
+      shadePen.shadowBlur = Math.max(2, sw * 0.048);
+      shadePen.shadowOffsetX = sw * 2;
+      shadePen.drawImage(day.leaves, -sw * 2, 0);
+      return {
+        ...spec,
+        day,
+        shade,
+        atNight: () => plates(pixels(nightPainting)),
+      };
+    }
+
+    function sprigBend(spec, time, v) {
+      const phase = spec.box[0] * 5.2;
+      const wind = 0.5 + 0.5 * Math.sin(time * 1.49 - phase * 0.71 + 1.35);
+      const gust = wind * wind * (0.74 + 0.26 * Math.sin(time * 0.62 - phase));
+      const tip = v * v * (2.15 - 1.15 * v);
+      // A wave travels from the stem into the small leaves. The tips ring on
+      // their own for a moment as the gust passes.
+      const angle = time * 2.62 - phase - v * 0.91;
+      const reach = spec.travel * artWidth;
+      const x =
+        reach *
+        tip *
+        (0.52 * Math.sin(angle) +
+          gust * (0.84 + 0.4 * Math.sin(2 * angle - 1.1)));
+      const y =
+        -reach *
+        tip *
+        (0.18 * gust +
+          0.09 * Math.sin(angle - 0.7) +
+          0.07 * Math.cos(angle * 1.87));
+      return [x, y];
+    }
+
+    function dapple(time) {
+      if (!sprigs.length) return;
+      const [l, t, w, h] = set.wall;
+      const sx = artLeft + l * artWidth,
+        sy = artTop + t * artHeight,
+        sw = w * artWidth,
+        sh = h * artHeight;
+      brush.save();
+      brush.beginPath();
+      brush.rect(sx, sy, sw, sh);
+      brush.clip();
+      const sun = brush.createRadialGradient(
+        sx + sw * 0.66,
+        sy + sh * 0.43,
+        0,
+        sx + sw * 0.66,
+        sy + sh * 0.43,
+        sw * 0.64,
+      );
+      sun.addColorStop(0, "rgba(255,193,102,.12)");
+      sun.addColorStop(1, "transparent");
+      brush.fillStyle = sun;
+      brush.globalAlpha = 1 - twilight;
+      brush.fillRect(sx, sy, sw, sh);
+      for (let i = 0; i < sprigs.length; i++) {
+        const rig = sprigs[i];
+        const [dx, dy] = sprigBend(rig, time, 1);
+        brush.save();
+        brush.translate(
+          sx + sw * (0.84 - i * 0.19) + dx * 0.59,
+          sy + sh * (0.24 + i * 0.13) + dy * 0.55,
+        );
+        brush.rotate(0.78 - i * 0.13 + 0.028 * Math.sin(time * 1.36 - i));
+        brush.globalAlpha = (0.3 - i * 0.022) * (1 - twilight);
+        brush.drawImage(rig.shade, -sw * 0.29, 0, sw * 0.43, sh * 0.38);
+        brush.restore();
+      }
+      brush.restore();
+    }
+
+    function hangingLeaves(time) {
+      dapple(time);
+      for (const spec of sprigs) {
+        const [l, t, w, h] = spec.box;
+        const x = artLeft + l * artWidth,
+          y = artTop + t * artHeight;
+        const width = w * artWidth,
+          height = h * artHeight;
+        if (twilight > 0 && !spec.night) spec.night = spec.atNight();
+        brush.globalAlpha = 1;
+        brush.drawImage(spec.day.clean, x, y, width, height);
+        if (twilight > 0) {
+          brush.globalAlpha = twilight;
+          brush.drawImage(spec.night.clean, x, y, width, height);
+        }
+        const rows = 10,
+          sw = spec.day.leaves.width,
+          sh = spec.day.leaves.height;
+        let previousY = Math.round(y * density) / density,
+          previousX = 0;
+        for (let row = 1; row <= rows; row++) {
+          const v = row / rows;
+          const [dx, dy] = sprigBend(spec, time, v);
+          const bottom = Math.round((y + v * height + dy) * density) / density;
+          const strip = bottom - previousY;
+          if (strip <= 0) continue;
+          brush.save();
+          brush.translate(x + previousX, previousY);
+          brush.transform(1, 0, (dx - previousX) / strip, 1, 0, 0);
+          const sourceTop = ((row - 1) * sh) / rows;
+          brush.globalAlpha = 1 - twilight;
+          brush.drawImage(
+            spec.day.leaves,
+            0,
+            sourceTop,
+            sw,
+            sh / rows,
+            0,
+            0,
+            width,
+            strip,
+          );
+          if (twilight > 0) {
+            brush.globalAlpha = twilight;
+            brush.drawImage(
+              spec.night.leaves,
+              0,
+              sourceTop,
+              sw,
+              sh / rows,
+              0,
+              0,
+              width,
+              strip,
+            );
+          }
+          brush.restore();
+          previousY = bottom;
+          previousX = dx;
+        }
+      }
+      brush.globalAlpha = 1;
+    }
+
     function cachePatches() {
       if (!artwork?.naturalWidth) return;
       const source = artwork.currentSrc || artwork.src;
       if (source === patchSource) return;
       patchSource = source;
       nightPainting = null;
+      sprigs = set.sprigs.map(prepareSprig).filter(Boolean);
       patches = set.patches.map((patch) => ({
         ...patch,
         layers: [{ night: false, tile: makeTile(artwork, patch) }],
@@ -321,7 +640,7 @@
       const bend = (v) => {
         if (isCloud) {
           const drift =
-            0.8 * Math.sin(time * 0.161 + phase * 0.12 - v * 0.42) +
+            1.03 * Math.sin(time * 0.205 + phase * 0.12 - v * 0.42) +
             0.2 * Math.sin(time * 0.056 - phase);
           return (
             patch.travel *
@@ -331,8 +650,8 @@
           );
         }
         const sway =
-          0.34 * Math.sin(time * 1.77 + phase - 1.75 * v) +
-          gust * (0.67 + 0.26 * Math.sin(time * 4.5 + phase - 3 * v));
+          0.53 * Math.sin(time * 1.92 + phase - 1.75 * v) +
+          gust * (1.13 + 0.46 * Math.sin(time * 4.5 + phase - 3 * v));
         return patch.travel * artWidth * sway * (0.1 + 1.2 * v * v);
       };
 
@@ -389,6 +708,7 @@
         brush.globalAlpha = 1;
       }
       for (const patch of patches) drawWind(patch, time);
+      hangingLeaves(time);
       brush.globalAlpha = 1;
     }
 
@@ -448,9 +768,9 @@
         const distance = 0.5 * glint.x + (1 - 0.5 * glint.x) * glint.y;
         const y = artTop + artHeight * (horizon + (shore - horizon) * distance);
         const size =
-          artWidth * glint.length * (0.12 + distance * 0.35) * shimmer;
-        brush.globalAlpha = shimmer * (0.46 - twilight * 0.11);
-        brush.lineWidth = 0.6 + glint.y * 0.8;
+          artWidth * glint.length * (0.21 + distance * 0.45) * shimmer;
+        brush.globalAlpha = shimmer * (0.69 - twilight * 0.22);
+        brush.lineWidth = 0.6 + glint.y * 1.05;
         brush.beginPath();
         brush.moveTo(x - size, y);
         brush.quadraticCurveTo(x, y - 1, x + size, y);
@@ -458,40 +778,167 @@
       }
     }
 
-    function birds(time) {
-      // The flock crosses the window, and then leaves the sky empty for a while.
-      const pass = ((time + 7) % 32) / 19;
-      if (pass > 1) return;
-      const [left, right, altitude] = set.sky;
-      const x = right - pass * (right - left);
-      const y = altitude - 0.028 * Math.sin(pass * Math.PI);
-      brush.fillStyle = "#544f50";
-      for (const bird of flock) {
-        const fade = Math.min(pass * 9, (1 - pass) * 10, 1);
-        brush.globalAlpha = fade * 0.78;
-        const span = Math.max(4.6, Math.min(width * 0.0085, 10)) * bird.size;
-        const flap = Math.sin(time * 2.7 + bird.phase);
-        const tip = span * (0.02 + 0.45 * flap);
-        brush.save();
-        brush.translate(
-          artLeft + artWidth * (x + bird.x),
-          artTop +
-            artHeight * (y + bird.y) +
-            Math.sin(time * 0.72 + bird.phase) * 2,
-        );
-        brush.rotate(-0.11 + 0.1 * Math.sin(time * 0.45 + bird.phase));
+    // Draw the two wings independently. The wrists trail the shoulder and
+    // the dark primary feathers trail the wrists, then flatten into a glide.
+    function gullWing(side, shoulder, wrist, tips, depth) {
+      const near = side < 0;
+      const reach = (near ? 1.03 : 0.82) * (1 - 0.16 * Math.abs(shoulder));
+      const elbow = (near ? -0.09 : -0.22) - 0.3 * shoulder;
+      const tip = (near ? -0.08 : -0.26) - 0.47 * wrist - 0.105 * tips;
+      brush.save();
+      brush.scale(side * reach, 1);
+      // Rounded leading edge up to the wrist, long pointed hand-wing beyond
+      // it, then a broad fan of secondaries returning to the shoulder.
+      brush.beginPath();
+      brush.moveTo(-0.09, -0.005);
+      brush.bezierCurveTo(
+        0.1,
+        -0.035,
+        0.28,
+        elbow - 0.033,
+        0.45,
+        elbow - 0.047,
+      );
+      brush.bezierCurveTo(
+        0.62,
+        elbow - 0.068,
+        0.78,
+        tip - 0.008,
+        1.04,
+        tip - 0.02,
+      );
+      brush.bezierCurveTo(
+        0.91,
+        tip + 0.018,
+        0.81,
+        tip + 0.086,
+        0.7,
+        elbow + 0.095,
+      );
+      brush.quadraticCurveTo(0.6, elbow + 0.13, 0.51, elbow + 0.152);
+      brush.bezierCurveTo(0.34, elbow + 0.168, 0.17, 0.109, 0.013, 0.077);
+      brush.closePath();
+      const plumage = brush.createLinearGradient(0.08, 0, 1.04, 0);
+      if (near) {
+        plumage.addColorStop(0, depth > 0.7 ? "#ebd9b7" : "#bcb0a5");
+        plumage.addColorStop(0.49, depth > 0.7 ? "#dfcbaa" : "#ac9e94");
+        plumage.addColorStop(0.74, depth > 0.7 ? "#c6b79d" : "#a29690");
+      } else {
+        plumage.addColorStop(0, "#8d8582");
+        plumage.addColorStop(0.46, "#b2a595");
+        plumage.addColorStop(0.74, "#a2958b");
+      }
+      plumage.addColorStop(0.82, "#696569");
+      plumage.addColorStop(1, "#515158");
+      brush.fillStyle = plumage;
+      brush.fill();
+      brush.strokeStyle = depth > 0.7 ? "#776e65" : "#615a5b";
+      brush.lineWidth = depth > 0.7 ? 0.021 : 0.036;
+      brush.lineJoin = "round";
+      brush.stroke();
+      if (depth > 0.7) {
         brush.beginPath();
-        brush.moveTo(-span, -tip);
-        brush.quadraticCurveTo(-span * 0.5, -span * 0.19, 0, span * 0.11);
-        brush.quadraticCurveTo(
-          span * 0.38,
-          -span * 0.28,
-          span * 0.88,
-          -tip - span * 0.15,
+        brush.moveTo(0.09, -0.006);
+        brush.quadraticCurveTo(0.31, elbow - 0.053, 0.46, elbow - 0.035);
+        brush.quadraticCurveTo(0.55, elbow - 0.051, 0.63, elbow - 0.023);
+        brush.strokeStyle = "#f3dfbb";
+        brush.lineWidth = 0.018;
+        brush.stroke();
+        brush.beginPath();
+        brush.moveTo(0.71, elbow + 0.061);
+        brush.quadraticCurveTo(0.84, tip + 0.044, 0.96, tip - 0.002);
+        brush.strokeStyle = "#a1978c";
+        brush.lineWidth = 0.014;
+        brush.stroke();
+      }
+      brush.restore();
+    }
+
+    function birds(time) {
+      const [left, right, altitude, arc] = set.flight;
+      const wingSpan = Math.max(
+        21,
+        Math.min(44, artWidth * (portrait ? 0.048 : 0.026)),
+      );
+      for (const gull of gulls) {
+        const close = gull.depth === 1;
+        const duration = close ? 9.2 : 12.5;
+        const clock = time + (close ? 2.3 : 5.1) - gull.lag;
+        const period = duration + (close ? 3.7 : 1.3);
+        const passage = Math.floor(clock / period);
+        const t = (clock % period) / duration;
+        if (t < 0 || t > 1) continue;
+        const east = (passage % 2 === 0) !== close;
+        const position = east ? t : 1 - t;
+        const x = left + (right - left) * position;
+        const bank = Math.sin(t * Math.PI * 2 + gull.beat * 0.44);
+        const y =
+          altitude +
+          gull.lift +
+          arc * (0.53 - 0.78 * Math.sin(t * Math.PI) + 0.27 * bank) +
+          (close ? 0.009 : 0.005) * Math.sin(t * tau * 1.4 + gull.beat);
+        const rhythm = (clock + gull.beat * 1.7 + 1.5) % 5.1;
+        const muscle = smooth(rhythm / 0.4) * smooth((3.3 - rhythm) / 0.58);
+        const beat = clock * (close ? 5.9 : 6.6) + gull.beat;
+        const feather = (delay) =>
+          -0.065 + muscle * 0.95 * Math.sin(beat - delay);
+        const span = wingSpan * gull.depth * (1 + 0.17 * Math.sin(t * Math.PI));
+        const emergence = smooth(t / 0.085) * smooth((1 - t) / 0.09);
+        brush.save();
+        brush.globalAlpha = emergence * (close ? 0.98 : 0.78);
+        brush.translate(
+          artLeft + artWidth * x,
+          artTop +
+            artHeight * y +
+            span * 0.066 * Math.sin(beat - 0.32) * muscle,
         );
-        brush.quadraticCurveTo(span * 0.45, -tip * 0.12, 0, span * 0.33);
-        brush.quadraticCurveTo(-span * 0.42, span * 0.02, -span, -tip);
+        brush.scale(east ? -span : span, span);
+        brush.rotate(
+          -0.09 + 0.19 * bank + 0.045 * muscle * Math.sin(beat - 0.35),
+        );
+        gullWing(1, feather(0), feather(0.54), feather(0.98), gull.depth);
+        // The breast hangs below the shoulders; the slim tail fans out at
+        // the back. The face is drawn last so a passing wing cannot erase it.
+        brush.beginPath();
+        brush.moveTo(-0.39, 0.093);
+        brush.quadraticCurveTo(-0.405, -0.007, -0.289, -0.018);
+        brush.quadraticCurveTo(-0.196, -0.031, -0.116, -0.015);
+        brush.quadraticCurveTo(0.007, -0.08, 0.135, -0.038);
+        brush.lineTo(0.409, -0.098);
+        brush.quadraticCurveTo(0.385, -0.037, 0.354, -0.015);
+        brush.lineTo(0.389, -0.024);
+        brush.quadraticCurveTo(0.346, 0.012, 0.297, 0.027);
+        brush.quadraticCurveTo(0.176, 0.017, 0.069, 0.075);
+        brush.quadraticCurveTo(-0.073, 0.176, -0.226, 0.134);
+        brush.quadraticCurveTo(-0.328, 0.14, -0.39, 0.093);
+        brush.closePath();
+        brush.fillStyle = close ? "#e0d3b9" : "#b9aa9c";
         brush.fill();
+        brush.strokeStyle = "#706963";
+        brush.lineWidth = close ? 0.024 : 0.034;
+        brush.stroke();
+        gullWing(-1, feather(0.09), feather(0.64), feather(1.12), gull.depth);
+        brush.beginPath();
+        brush.moveTo(-0.235, 0.086);
+        brush.quadraticCurveTo(-0.29, 0.124, -0.363, 0.101);
+        brush.quadraticCurveTo(-0.404, 0.089, -0.391, 0.049);
+        brush.quadraticCurveTo(-0.381, -0.009, -0.291, -0.009);
+        brush.quadraticCurveTo(-0.251, -0.006, -0.215, 0.023);
+        brush.fillStyle = close ? "#f2e2c3" : "#c7b7a6";
+        brush.fill();
+        brush.beginPath();
+        brush.moveTo(-0.38, 0.043);
+        brush.lineTo(-0.53, 0.097);
+        brush.lineTo(-0.463, 0.112);
+        brush.lineTo(-0.378, 0.086);
+        brush.fillStyle = close ? "#b68b52" : "#8d7661";
+        brush.fill();
+        if (close) {
+          brush.beginPath();
+          brush.arc(-0.34, 0.04, 0.014, 0, tau);
+          brush.fillStyle = "#514b47";
+          brush.fill();
+        }
         brush.restore();
       }
     }
@@ -525,72 +972,6 @@
         }
         brush.fill();
       }
-    }
-
-    function condensation(time) {
-      const [left, top, w, h] = set.glass;
-      for (let i = 0; i < 3; i++) {
-        const slide = (time / (11 + i * 4) + i * 0.35) % 1;
-        const strength = Math.min(1, slide * 8, (1 - slide) * 7);
-        const x =
-          artLeft +
-          (left + (0.15 + i * 0.31 + 0.004 * Math.sin(slide * 7)) * w) *
-            artWidth;
-        const y =
-          artTop + (top + (0.08 + slide * slide * 0.71) * h) * artHeight;
-        const r =
-          Math.max(0.7, Math.min(1.7, w * artWidth * 0.007)) *
-          (0.65 + slide * 0.45);
-        brush.globalAlpha = strength * 0.5;
-        brush.fillStyle = "#793e28";
-        brush.beginPath();
-        brush.ellipse(x, y, r, r * 1.5, 0, 0, tau);
-        brush.fill();
-        brush.fillStyle = "#fff4c9";
-        brush.beginPath();
-        brush.arc(x - r * 0.2, y - r * 0.35, r * 0.52, 0, tau);
-        brush.fill();
-      }
-    }
-
-    function cremaBubbles(time) {
-      // A pocket of trapped air escapes near an ice cube, settles at the
-      // crema, then opens. Long, offset rests keep the coffee almost still.
-      for (let i = 0; i < set.foam.length; i++) {
-        const [cx, cy] = set.foam[i];
-        const since = (time + i * 4.3 + 0.8) % (8.7 + i * 2.4);
-        if (since > 3.4) continue;
-        const progress = since / 3.4;
-        const rise = smooth(Math.min(1, progress / 0.79));
-        const radius = Math.max(
-          0.6,
-          Math.min(1.75, artWidth * (portrait ? 0.0023 : 0.00115)),
-        );
-        const x =
-          artLeft + cx * artWidth + radius * 0.62 * Math.sin(rise * 4 + i);
-        const y = artTop + cy * artHeight + (1 - rise) * radius * 7.3;
-        const r = radius * (0.43 + 0.57 * rise);
-        brush.lineWidth = Math.max(0.46, radius * 0.33);
-        brush.globalAlpha =
-          0.65 * Math.min(1, progress * 7, (1 - progress) * 8);
-        if (progress < 0.82) {
-          brush.beginPath();
-          brush.ellipse(x, y, r * 0.76, r, -0.18, 0, tau);
-          brush.strokeStyle = "#a96730";
-          brush.stroke();
-          brush.beginPath();
-          brush.arc(x - r * 0.1, y - r * 0.07, r * 0.76, 3.55, 5.22);
-          brush.strokeStyle = "#ffdfa0";
-          brush.stroke();
-        } else {
-          const opening = (progress - 0.82) / 0.18;
-          brush.beginPath();
-          brush.ellipse(x, y, r * (1 + 0.8 * opening), r * 0.27, 0, 0.3, 5.9);
-          brush.strokeStyle = "#eebc71";
-          brush.stroke();
-        }
-      }
-      brush.globalAlpha = 1;
     }
 
     function dust(time) {
@@ -639,13 +1020,23 @@
     function paint(time) {
       brush.clearRect(0, 0, width, height);
       paintedLayers(time);
+      window.paintCafeDrink?.(
+        brush,
+        artwork,
+        artLeft,
+        artTop,
+        artWidth,
+        artHeight,
+        portrait,
+        time,
+        twilight,
+        nightPainting,
+      );
       eveningLights();
       water(time);
       birds(time);
       brush.globalAlpha = 1;
       steam(time);
-      condensation(time);
-      cremaBubbles(time);
       dust(time);
       fallingPetals(time);
       brush.globalAlpha = 1;

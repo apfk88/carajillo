@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="cafe.css" />
     <link rel="stylesheet" href="record.css" />
     <script defer src="music.js"></script>
+    <script defer src="hero-drink.js"></script>
     <script defer src="ambience.js"></script>
     <script defer src="brew-animation.js"></script>
     <script defer src="mix-animation.js"></script>
@@ -80,7 +81,8 @@
     </svg>
     <a class="skip-link" href="#recipe">Skip to the recipe</a>
     <main>
-      <section class="scene" id="cafe" aria-labelledby="cafe-title">
+      <h1 class="sr-only">Carajillos are a great drink</h1>
+      <figure class="scene" id="cafe">
         <picture class="painting">
           <source
             media="(max-width: 700px) and (max-aspect-ratio: 1/1), (max-aspect-ratio: 4/5)"
@@ -89,109 +91,98 @@
           <img
             id="cafe-art"
             src="assets/cafe.webp"
-            alt="A glass of carajillo at a vine-covered café overlooking a harbor at sunset."
+            alt="Gulls cross the harbor, vines stir in the breeze, and ice rocks in a glass of carajillo at sunset."
             width="1672"
             height="941"
             fetchpriority="high"
           />
         </picture>
         <canvas id="ambience" aria-hidden="true"></canvas>
-        <div class="shade" aria-hidden="true"></div>
-        <header class="masthead">
-          <a class="wordmark" href="#cafe"
-            ><svg aria-hidden="true"><use href="#i-sun" /></svg>Such a Great
-            Drink</a
-          >
-          <nav aria-label="Café">
-            <a href="#music">The song</a><a href="#recipe">The recipe</a>
-          </nav>
-        </header>
-        <div class="wall">
-          <h1 id="cafe-title">Carajillos are a <em>great drink</em></h1>
-          <div class="poem-sheet">
-            <p class="poem">
-              <span>In twilight's glow or morning's blink,</span>
-              <span>In buzzing cafes or by the sink,</span>
-              <span>When coffee meets 43's bold ink,</span>
-              <span>A carajillo whispers, "such a great drink."</span>
-            </p>
-          </div>
-        </div>
-      </section>
+      </figure>
       <section id="music" class="record-player" aria-labelledby="song-title">
         <div class="record-inner">
-          <div class="sleeve-art" aria-hidden="true">
-            <div class="vinyl"><span class="vinyl-label"></span></div>
-            <img
-              class="sleeve"
-              src="assets/record-sleeve.webp"
-              alt=""
-              width="528"
-              height="528"
-              loading="lazy"
-            />
-          </div>
-          <div class="record-copy">
-            <p class="record-kicker">On the turntable</p>
-            <h2 id="song-title">Carajillo Carajillo</h2>
-            <div class="deck-controls">
-              <button
-                class="record-toggle"
-                type="button"
-                data-song-toggle
-                aria-label="Play Carajillo Carajillo"
-              >
-                <svg class="when-paused" aria-hidden="true">
-                  <use href="#i-play" /></svg
-                ><svg class="when-playing" aria-hidden="true">
-                  <use href="#i-pause" />
-                </svg>
-              </button>
-              <div class="scrubber">
-                <div class="wave">
-                  <svg
-                    class="wave-base"
-                    viewBox="0 0 540 60"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <use href="#song-wave" width="540" height="60" />
-                  </svg>
-                  <svg
-                    class="wave-played"
-                    viewBox="0 0 540 60"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <use href="#song-wave" width="540" height="60" />
-                  </svg>
-                  <input
-                    aria-label="Song position"
-                    data-song-range
-                    type="range"
-                    min="0"
-                    max="171"
-                    step=".01"
-                    value="0"
-                  />
-                </div>
-                <div class="times">
-                  <span data-song-elapsed>0:00</span
-                  ><span data-song-duration>2:51</span>
-                </div>
+          <div class="record-jacket">
+            <div class="record-pocket">
+              <div class="sleeve-art" aria-hidden="true">
+                <div class="vinyl"><span class="vinyl-label"></span></div>
+                <img
+                  class="sleeve"
+                  src="assets/record-sleeve.webp"
+                  alt=""
+                  width="528"
+                  height="528"
+                  loading="lazy"
+                />
               </div>
             </div>
-            <audio
-              controls
-              id="song"
-              src="assets/carajillo-carajillo.mp3"
-              aria-label="Carajillo Carajillo"
-              preload="metadata"
-            ></audio>
-            <p class="song-status" role="status" data-song-status></p>
+            <div class="record-copy">
+              <h2 id="song-title">Carajillo Carajillo</h2>
+              <p class="liner-poem">
+                <span>In twilight's glow or morning's blink,</span>
+                <span>In buzzing cafes or by the sink,</span>
+                <span>When coffee meets 43's bold ink,</span>
+                <span>A carajillo whispers, "such a great drink."</span>
+              </p>
+              <div class="deck-controls">
+                <button
+                  class="record-toggle"
+                  type="button"
+                  data-song-toggle
+                  aria-label="Play Carajillo Carajillo"
+                >
+                  <svg class="when-paused" aria-hidden="true">
+                    <use href="#i-play" /></svg
+                  ><svg class="when-playing" aria-hidden="true">
+                    <use href="#i-pause" />
+                  </svg>
+                </button>
+                <div class="scrubber">
+                  <div class="wave">
+                    <svg
+                      class="wave-base"
+                      viewBox="0 0 540 60"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <use href="#song-wave" width="540" height="60" />
+                    </svg>
+                    <svg
+                      class="wave-played"
+                      viewBox="0 0 540 60"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <use href="#song-wave" width="540" height="60" />
+                    </svg>
+                    <input
+                      aria-label="Song position"
+                      data-song-range
+                      type="range"
+                      min="0"
+                      max="171"
+                      step=".01"
+                      value="0"
+                    />
+                  </div>
+                  <div class="times">
+                    <span data-song-elapsed>0:00</span
+                    ><span data-song-duration>2:51</span>
+                  </div>
+                </div>
+              </div>
+              <audio
+                controls
+                id="song"
+                src="assets/carajillo-carajillo.mp3"
+                aria-label="Carajillo Carajillo"
+                preload="metadata"
+              ></audio>
+              <p class="song-status" role="status" data-song-status></p>
+            </div>
           </div>
         </div>
       </section>
+
       <section class="recipe" id="recipe" aria-labelledby="recipe-title">
         <div class="recipe-inner">
           <header class="recipe-heading">

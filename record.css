@@ -1,65 +1,90 @@
 .record-player {
-  --record-ink: #f9eacf;
-  --record-gold: #ebc38a;
+  --jacket-stock: #f4e5bd;
+  --jacket-ink: #243f35;
+  --jacket-copper: #90431e;
   --song-progress: 0%;
-  color: var(--record-ink);
-  position: relative;
   isolation: isolate;
+  position: relative;
+  color: var(--jacket-ink);
   background:
-    radial-gradient(ellipse at 26% 5%, #40544699, transparent 58%),
-    linear-gradient(110deg, #263c33, #22362f 58%, #1b302a);
-  border-top: 1px solid #66715a;
-  border-bottom: 1px solid #344639;
-  box-shadow:
-    inset 0 2px #e6d59822,
-    inset 0 -2px #d0b67c16;
+    radial-gradient(ellipse at 32% 0%, #47635496, transparent 68%),
+    linear-gradient(116deg, #263e33, #182e26);
+  border-block: 1px solid #41513f;
 }
 .record-player::before {
   content: "";
-  position: absolute;
+  pointer-events: none;
   z-index: -1;
+  position: absolute;
   inset: 0;
   background: url("assets/paper-grain.png") repeat;
-  opacity: 0.085;
+  opacity: 0.095;
   mix-blend-mode: screen;
-  pointer-events: none;
 }
 .record-inner {
-  display: grid;
-  grid-template-columns: minmax(12rem, 18rem) minmax(17rem, 32rem);
-  justify-content: center;
-  align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
-  max-width: 65rem;
+  width: min(100%, 75rem);
   margin-inline: auto;
-  padding: clamp(2.1rem, 3.4vw, 3.3rem) var(--edge);
+  padding: clamp(2.5rem, 5.1vw, 5.7rem) var(--edge);
+}
+.record-jacket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  border: 1px solid #c4b390;
+  border-radius: 2px;
+  isolation: isolate;
+  background:
+    url("assets/paper-grain.png") repeat,
+    var(--jacket-stock);
+  box-shadow:
+    0 1px 0 #fbf1cf,
+    0 3px 0 #b7a986,
+    0 4px 0 #4d513c,
+    0 7px 8px #101c155c,
+    0 17px 36px #0b1c1585;
+}
+.record-pocket {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.7rem, 3.5vw, 3.8rem) clamp(1.2rem, 2.75vw, 3.7rem);
+  background:
+    url("assets/paper-grain.png") repeat,
+    linear-gradient(
+      98deg,
+      #cfbf95,
+      #e2cca0 20%,
+      #dec89b 88%,
+      #c1a77e 99%,
+      #b19b76
+    );
+  border-radius: 2px 0 0 2px;
 }
 .sleeve-art {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.48;
-  justify-self: end;
+  max-width: 24.5rem;
+  aspect-ratio: 1.39;
   isolation: isolate;
 }
 .sleeve {
   position: absolute;
   display: block;
-  width: 69%;
+  width: 72%;
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   left: 0;
-  top: -1%;
-  transform: rotate(-4deg);
+  top: -0.5%;
+  transform: rotate(-3deg);
   box-shadow:
-    0 1px 1px #0008,
-    2px 5px 8px #0b191d80,
-    2px 10px 16px #101c166b;
+    0 1px 1px #4d351faa,
+    2px 4px 5px #4d351f66,
+    2px 9px 13px #66451e42;
 }
 .vinyl {
-  --disc-size: 65%;
+  --disc-size: 68.5%;
   position: absolute;
-  top: 2.5%;
+  top: 1.8%;
   right: 0;
   width: var(--disc-size);
   aspect-ratio: 1;
@@ -167,23 +192,44 @@
 }
 .record-copy {
   min-width: 0;
-}
-.record-kicker {
-  color: var(--record-gold);
-  font: 500 0.875rem/1.3 var(--sans);
-  margin: 0 0 0.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.9rem, 3.4vw, 3.7rem) clamp(1.55rem, 3.3vw, 3.55rem);
+  border-radius: 0 2px 2px 0;
+  background:
+    url("assets/paper-grain.png") repeat,
+    linear-gradient(
+      90deg,
+      #b5a07a 0%,
+      #dccea8 0.8%,
+      #e9d9b5 3%,
+      #f3e6c7 11%,
+      #f7ebcb 72%,
+      #f0dfbb
+    );
 }
 .record-copy h2 {
-  color: var(--cream);
-  font: 500 italic clamp(2.8rem, 4.3vw, 4.6rem) / 0.98 var(--serif);
-  letter-spacing: -0.045em;
+  color: var(--jacket-ink);
+  font: 500 italic clamp(2.25rem, 4.35vw, 4.25rem) / 0.95 var(--serif);
+  letter-spacing: -0.048em;
   margin: 0;
+}
+.liner-poem {
+  margin: clamp(1.05rem, 1.7vw, 1.6rem) 0 clamp(1.1rem, 2.05vw, 1.9rem);
+  color: #433a2c;
+  font: 500 clamp(1.13rem, 1.7vw, 1.54rem) / 1.3 var(--serif);
+}
+.liner-poem span {
+  display: block;
 }
 .record-player .deck-controls {
   display: none;
   align-items: start;
   gap: clamp(0.75rem, 1.7vw, 1.35rem);
-  margin-top: 1.15rem;
+  margin-top: 0;
+  padding-top: 1rem;
+  border-top: 1px solid #705e3d52;
 }
 .record-player.player-ready .deck-controls {
   display: flex;
@@ -194,10 +240,10 @@
   flex: 0 0 auto;
   width: 3.25rem;
   height: 3.25rem;
-  color: #293c32;
-  background: var(--record-ink);
-  border: 1px solid #ffedc0b3;
-  box-shadow: 0 2px 7px #13211e88;
+  color: #fff2d1;
+  background: var(--jacket-ink);
+  border: 1px solid #243b2c;
+  box-shadow: 0 2px 4px #68542c35;
   border-radius: 50%;
   align-self: start;
   padding: 0;
@@ -219,14 +265,14 @@
   display: block;
 }
 .record-toggle:hover {
-  background: #ffe3b0;
+  background: #425e46;
 }
 .record-toggle:active {
   transform: scale(0.96);
 }
 .record-toggle:focus-visible,
 .wave:focus-within {
-  outline: 2px solid #ffdb96;
+  outline: 2px solid #995123;
   outline-offset: 3px;
 }
 .scrubber {
@@ -236,7 +282,7 @@
 .wave {
   position: relative;
   height: 48px;
-  color: #b5bb9e;
+  color: #7d745e;
   border-radius: 3px;
 }
 .wave svg {
@@ -248,10 +294,10 @@
   pointer-events: none;
 }
 .wave-base {
-  color: #aeb29a;
+  color: #80775f;
 }
 .wave-played {
-  color: #ffd995;
+  color: var(--jacket-copper);
   clip-path: inset(0 calc(100% - var(--song-progress)) 0 0);
 }
 .wave::after {
@@ -262,7 +308,7 @@
   width: 2px;
   left: clamp(0px, var(--song-progress), calc(100% - 2px));
   border-radius: 4px;
-  background: #ffe2ac;
+  background: var(--jacket-copper);
   pointer-events: none;
 }
 .wave input[type="range"] {
@@ -299,7 +345,7 @@
 .record-player .times {
   display: flex;
   justify-content: space-between;
-  color: #e0d9c3;
+  color: #675b45;
   font: 500 0.875rem/1.25 var(--sans);
   font-variant-numeric: tabular-nums;
   margin: 0;
@@ -318,46 +364,69 @@
 .record-player [data-song-status]:not(:empty) {
   margin: 0.55rem 0 0;
   font: 500 0.9rem/1.5 var(--sans);
-  color: #ffe3b0;
+  color: #783821;
 }
-@media (max-width: 650px) {
+@media (max-width: 700px) {
   .record-inner {
-    grid-template-columns: minmax(5.7rem, 0.9fr) minmax(8rem, 1.35fr);
-    column-gap: clamp(1rem, 5vw, 2.5rem);
-    row-gap: 0;
-    padding-block: 1.7rem 1.5rem;
+    max-width: 36rem;
+    padding: clamp(1.6rem, 6.5vw, 2.5rem) clamp(1rem, 4.7vw, 2rem);
   }
-  .sleeve-art {
-    grid-area: 1 / 1 / span 2;
-    max-width: 11.5rem;
+  .record-jacket {
+    grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.18fr);
+    column-gap: clamp(0.7rem, 4vw, 1.5rem);
+    padding: clamp(1.1rem, 4.7vw, 1.8rem) clamp(1.05rem, 4.7vw, 1.85rem);
+    background:
+      url("assets/paper-grain.png") repeat,
+      linear-gradient(102deg, #ead8b0, #f8eac8 22%, #f4e4c0 95%, #e3cfa7);
+  }
+  .record-pocket {
+    padding: 0.1rem 0;
     align-self: center;
+    background: none;
+    border-radius: 0;
   }
   .record-copy {
     display: contents;
   }
-  .record-kicker {
-    grid-area: 1 / 2;
-    align-self: end;
-  }
   .record-copy h2 {
-    grid-area: 2 / 2;
-    align-self: start;
-    font-size: clamp(2.05rem, 7.2vw, 3rem);
+    align-self: center;
+    font-size: clamp(2rem, 8vw, 3.1rem);
+    line-height: 0.99;
+    text-wrap: balance;
   }
-  .record-player .deck-controls {
+  .liner-poem {
     grid-column: 1/-1;
-    gap: 1rem;
-    margin-top: 1.1rem;
+    margin: clamp(1.1rem, 4.6vw, 1.6rem) 0 1rem;
+    font-size: clamp(1.07rem, 4.65vw, 1.45rem);
+    line-height: 1.32;
   }
+  .record-player .deck-controls,
   .record-player audio[controls],
   .record-player [data-song-status] {
     grid-column: 1/-1;
+  }
+  .record-player .deck-controls {
+    gap: 0.8rem;
+    padding-top: 0.7rem;
   }
   .record-toggle {
     width: 3rem;
     height: 3rem;
   }
 }
+
+@media (max-width: 350px) {
+  .record-inner {
+    padding-inline: 0.75rem;
+  }
+  .record-jacket {
+    padding-inline: 0.8rem;
+  }
+  .liner-poem {
+    font-size: 1.025rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .record-toggle,
   .vinyl::before,

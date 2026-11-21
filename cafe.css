@@ -22,7 +22,6 @@
   --paper: #f6eedc;
   --cream: #fff2d8;
   --ink: #302c20;
-  --sage: #49583f;
   --edge: clamp(1.25rem, 5.6vw, 7rem);
   --serif: Cormorant, "Palatino Linotype", Palatino, Georgia, serif;
   --sans: DM, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -84,12 +83,25 @@ button {
 .scene {
   position: relative;
   isolation: isolate;
+  container-type: size;
   overflow: hidden;
   width: 100%;
   margin: 0;
   aspect-ratio: 1.83;
   max-height: 90svh;
   background: #35271c;
+}
+.painting-plane {
+  /* Keep the lettering on the same part of the wall as the camera crops. */
+  --art-ratio: 1.776833;
+  --art-width: max(100cqw, calc(100cqh * var(--art-ratio)));
+  --art-height: calc(var(--art-width) / var(--art-ratio));
+  --vertical-focus: 0.69;
+  position: absolute;
+  width: var(--art-width);
+  height: var(--art-height);
+  left: calc((100cqw - var(--art-width)) / 2);
+  top: calc((100cqh - var(--art-height)) * var(--vertical-focus));
 }
 .painting,
 .painting img,
@@ -102,15 +114,40 @@ button {
   pointer-events: none;
 }
 .painting img {
-  /* Reframe the open window now that the old wall lettering is gone. */
-  width: 122%;
-  left: -22%;
   object-fit: cover;
-  object-position: 74% 69%;
 }
-.back-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.wall-lettering {
+  position: absolute;
+  z-index: 1;
+  left: 18.8%;
+  top: 49%;
+  width: 28.5%;
+  margin: 0;
+  pointer-events: none;
+  color: #f3cc90;
+  transform: translate(-50%, -50%) rotate(-2deg) skewX(-2deg);
+  mix-blend-mode: screen;
+}
+.wall-lettering svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: currentColor;
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.sign-strokes {
+  stroke-width: 1.7;
+}
+.sign-the,
+.sign-line {
+  font-style: italic;
+  font-size: 42px;
+}
+.sign-name {
+  font-size: 116px;
+  letter-spacing: -0.045em;
 }
 .recipe {
   padding: clamp(3.5rem, 6.6vw, 7.5rem) var(--edge) clamp(2.5rem, 4.3vw, 5.5rem);
@@ -124,34 +161,18 @@ button {
   margin: 0 auto;
 }
 .recipe-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.35rem 2rem;
   margin-bottom: clamp(1.65rem, 2.8vw, 3.2rem);
 }
 .recipe-heading h2 {
-  font: 500 clamp(3.2rem, 5.7vw, 7.1rem) / 0.94 var(--serif);
+  color: #2b4034;
+  font: 500 clamp(2rem, 3.65vw, 3.75rem) / 1.08 var(--serif);
   margin: 0;
-  letter-spacing: -0.062em;
-}
-.recipe-heading em {
-  font-weight: 500;
-  color: var(--sage);
+  letter-spacing: -0.035em;
 }
 .ingredients {
-  margin: 0;
-  font: 500 clamp(1rem, 1.45vw, 1.29rem) / 1.4 var(--sans);
+  margin: 0.43rem 0 0;
+  font: 500 clamp(1rem, 1.2vw, 1.12rem) / 1.45 var(--sans);
   color: #5d4e36;
-}
-.ingredients strong {
-  color: #302e22;
-  font-weight: 600;
-}
-.ingredients span[aria-hidden] {
-  color: #947345;
-  margin-inline: 0.32rem;
 }
 .recipe-steps {
   list-style: none;
@@ -236,9 +257,7 @@ button {
 }
 footer {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.7rem;
   padding: 1.05rem var(--edge) max(1.25rem, env(safe-area-inset-bottom));
   border-top: 1px solid #907a5845;
   background-image: url("assets/paper-grain.png");
@@ -258,13 +277,6 @@ footer {
   width: 1.65rem;
   height: 1.65rem;
 }
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  font-size: 0.9rem;
-}
 @media (min-width: 1420px) {
   .recipe-steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -283,24 +295,25 @@ footer {
     aspect-ratio: 2.34;
     max-height: none;
   }
-  .painting img {
-    width: 108%;
-    left: -8%;
-    object-position: 74% 75%;
-  }
 }
-@media (max-width: 700px) and (max-aspect-ratio: 1/1), (max-aspect-ratio: 4/5) {
+@media (max-width: 700px) and (max-aspect-ratio: 4/5), (max-width: 900px) and (max-aspect-ratio: 2/3) {
   :root {
     --edge: clamp(1.18rem, 5.8vw, 3rem);
   }
   .scene {
-    aspect-ratio: 3/4;
-    max-height: 84svh;
+    aspect-ratio: 5/8;
+    max-height: none;
   }
-  .painting img {
-    width: 100%;
-    left: 0;
-    object-position: 50% 82%;
+  .painting-plane {
+    --art-ratio: 0.562914;
+    --vertical-focus: 0.42;
+  }
+  .wall-lettering {
+    left: 36.8%;
+    top: 15.1%;
+    width: 54%;
+    color: #f5dba7;
+    transform: translate(-50%, -50%) rotate(-12deg) skewX(-7deg);
   }
 }
 @media (max-width: 680px) {
@@ -310,12 +323,6 @@ footer {
   }
   .recipe-inner {
     max-width: 32rem;
-  }
-  .recipe-heading {
-    display: block;
-  }
-  .ingredients {
-    margin-top: 0.7rem;
   }
   .instruction {
     gap: 0.65rem;
@@ -333,9 +340,6 @@ footer {
 @media (max-width: 355px) {
   .footer-mark {
     font-size: 1.06rem;
-  }
-  .back-link {
-    font-size: 0.8rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

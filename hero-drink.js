@@ -4,7 +4,7 @@
   const width = 256;
   const height = 126;
   const frames = 48;
-  const cycle = 3.65;
+  const cycle = 4.3;
   const wide = {
     artW: 1672,
     artH: 941,
@@ -98,8 +98,8 @@
   function waveHeight(x, phase) {
     return (
       Math.sin((x / width) * Math.PI) *
-      (3.5 * Math.sin(phase - x * 0.024) +
-        1.1 * Math.sin(2 * phase + x * 0.035))
+      (2.5 * Math.sin(phase - x * 0.024) +
+        0.8 * Math.sin(2 * phase + x * 0.035))
     );
   }
 
@@ -121,9 +121,9 @@
       const rim = view.rim - 17 * Math.pow((mid - 130) / 126, 2);
       const foam = frontFoam(mid, view);
       const lift =
-        left * (5.6 * bobA + (mid - 83) * 0.13 * rollA) +
-        right * (5.0 * bobB - (mid - 173) * 0.12 * rollB);
-      const drift = edge * (4.2 * left * rollA + 3.2 * right * rollB);
+        left * (4.1 * bobA + (mid - 83) * 0.09 * rollA) +
+        right * (3.7 * bobB - (mid - 173) * 0.085 * rollB);
+      const drift = edge * (3.0 * left * rollA + 2.4 * right * rollB);
       const wave = waveHeight(mid, angle);
       const rows = [
         1,
@@ -161,11 +161,11 @@
   function ripples(pen, time, angle, view, brightness) {
     // A short crest catches the light along the near edge, then dissolves.
     for (let i = 0; i < 2; i++) {
-      const p = (time * 0.32 + i * 0.52) % 1;
+      const p = (time * 0.27 + i * 0.52) % 1;
       const start = 30 + 158 * p;
       const span = 10 + 20 * Math.sin(p * Math.PI);
       const center = frontFoam(start, view) + waveHeight(start, angle);
-      pen.globalAlpha = Math.sin(Math.PI * p) * brightness * (i ? 0.53 : 0.69);
+      pen.globalAlpha = Math.sin(Math.PI * p) * brightness * (i ? 0.40 : 0.53);
       pen.strokeStyle = "#ffdf94";
       pen.lineWidth = i ? 0.9 : 1.5;
       pen.beginPath();
@@ -191,7 +191,7 @@
 
   function effervescence(pen, time, angle, view, brightness) {
     for (const [lane, travel, period, phase, size] of bubbles) {
-      const p = (time / period + phase) % 1;
+      const p = (time / (period * 1.15) + phase) % 1;
       const x = lane + 2.5 * Math.sin(6 * p + lane);
       const y =
         frontFoam(lane, view) +
@@ -199,7 +199,7 @@
         (1 - p) * travel +
         waveHeight(lane, angle) * p;
       const r = size * (0.57 + p * 0.61);
-      pen.globalAlpha = brightness * Math.min(0.84, p * 7, (1 - p) * 8);
+      pen.globalAlpha = brightness * 0.8 * Math.min(0.84, p * 7, (1 - p) * 8);
       pen.fillStyle = "#653518";
       pen.beginPath();
       pen.ellipse(x, y, r * 0.83, r, -0.14, 0, tau);

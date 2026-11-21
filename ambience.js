@@ -32,13 +32,10 @@
       { offset: 0.62, height: 0.07, period: 29, color: "#edc5a0" },
       { offset: 0.84, height: 0.24, period: 35, color: "#c97d65" },
     ];
-    // One bird passes close to the café. Three lighter birds travel across
-    // the harbor in a loose formation, on a slower, separate flight path.
     const gulls = [
-      { depth: 0.34, lag: 1.65, lift: 0.035, beat: 3.1 },
-      { depth: 0.46, lag: 0.82, lift: 0.016, beat: 1.4 },
-      { depth: 0.59, lag: 0, lift: 0.042, beat: 0.5 },
-      { depth: 1, lag: 0, lift: 0, beat: 1 },
+      { size: 0.65, offset: 0.18, lift: 0.009, phase: 1.7 },
+      { size: 0.84, offset: 0.27, lift: -0.004, phase: 3.3 },
+      { size: 1, offset: 0.38, lift: 0.003, phase: 0.1 },
     ];
     let width = 0;
     let height = 0;
@@ -61,7 +58,8 @@
     // These coordinates refer to the two paintings, before the responsive crop.
     const landscapeSet = {
       water: [0.411, 0.615, 0.457, 0.519],
-      flight: [0.372, 0.944, 0.275, 0.085],
+      // A corridor of open sky just above the far ridge, clear of vines and brass.
+      flight: [[0.448, 0.386], [0.838, 0.267]],
       sprigs: [
         {
           box: [0.579, 0.096, 0.083, 0.091],
@@ -156,7 +154,7 @@
     };
     const portraitSet = {
       water: [0.151, 0.511, 0.572, 0.617],
-      flight: [0.071, 1.006, 0.478, 0.049],
+      flight: [[0.244, 0.525], [0.818, 0.437]],
       sprigs: [
         {
           box: [0.489, 0.35, 0.124, 0.059],
@@ -437,13 +435,13 @@
 
     function sprigBend(spec, time, v) {
       const phase = spec.box[0] * 5.2;
-      const wind = 0.5 + 0.5 * Math.sin(time * 1.49 - phase * 0.71 + 1.35);
+      const wind = 0.5 + 0.5 * Math.sin(time * 1.24 - phase * 0.71 + 1.35);
       const gust = wind * wind * (0.74 + 0.26 * Math.sin(time * 0.62 - phase));
       const tip = v * v * (2.15 - 1.15 * v);
       // A wave travels from the stem into the small leaves. The tips ring on
       // their own for a moment as the gust passes.
-      const angle = time * 2.62 - phase - v * 0.91;
-      const reach = spec.travel * artWidth;
+      const angle = time * 2.18 - phase - v * 0.91;
+      const reach = 0.75 * spec.travel * artWidth;
       const x =
         reach *
         tip *
@@ -491,7 +489,7 @@
           sy + sh * (0.24 + i * 0.13) + dy * 0.55,
         );
         brush.rotate(0.78 - i * 0.13 + 0.028 * Math.sin(time * 1.36 - i));
-        brush.globalAlpha = (0.3 - i * 0.022) * (1 - twilight);
+        brush.globalAlpha = (0.25 - i * 0.018) * (1 - twilight);
         brush.drawImage(rig.shade, -sw * 0.29, 0, sw * 0.43, sh * 0.38);
         brush.restore();
       }
@@ -640,8 +638,8 @@
       const bend = (v) => {
         if (isCloud) {
           const drift =
-            1.03 * Math.sin(time * 0.205 + phase * 0.12 - v * 0.42) +
-            0.2 * Math.sin(time * 0.056 - phase);
+            0.85 * Math.sin(time * 0.177 + phase * 0.12 - v * 0.42) +
+            0.17 * Math.sin(time * 0.055 - phase);
           return (
             patch.travel *
             artWidth *
@@ -650,8 +648,8 @@
           );
         }
         const sway =
-          0.53 * Math.sin(time * 1.92 + phase - 1.75 * v) +
-          gust * (1.13 + 0.46 * Math.sin(time * 4.5 + phase - 3 * v));
+          0.43 * Math.sin(time * 1.72 + phase - 1.75 * v) +
+          gust * (0.91 + 0.36 * Math.sin(time * 3.86 + phase - 3 * v));
         return patch.travel * artWidth * sway * (0.1 + 1.2 * v * v);
       };
 
@@ -769,7 +767,7 @@
         const y = artTop + artHeight * (horizon + (shore - horizon) * distance);
         const size =
           artWidth * glint.length * (0.21 + distance * 0.45) * shimmer;
-        brush.globalAlpha = shimmer * (0.69 - twilight * 0.22);
+        brush.globalAlpha = shimmer * (0.55 - twilight * 0.18);
         brush.lineWidth = 0.6 + glint.y * 1.05;
         brush.beginPath();
         brush.moveTo(x - size, y);
@@ -778,167 +776,46 @@
       }
     }
 
-    // Draw the two wings independently. The wrists trail the shoulder and
-    // the dark primary feathers trail the wrists, then flatten into a glide.
-    function gullWing(side, shoulder, wrist, tips, depth) {
-      const near = side < 0;
-      const reach = (near ? 1.03 : 0.82) * (1 - 0.16 * Math.abs(shoulder));
-      const elbow = (near ? -0.09 : -0.22) - 0.3 * shoulder;
-      const tip = (near ? -0.08 : -0.26) - 0.47 * wrist - 0.105 * tips;
-      brush.save();
-      brush.scale(side * reach, 1);
-      // Rounded leading edge up to the wrist, long pointed hand-wing beyond
-      // it, then a broad fan of secondaries returning to the shoulder.
-      brush.beginPath();
-      brush.moveTo(-0.09, -0.005);
-      brush.bezierCurveTo(
-        0.1,
-        -0.035,
-        0.28,
-        elbow - 0.033,
-        0.45,
-        elbow - 0.047,
-      );
-      brush.bezierCurveTo(
-        0.62,
-        elbow - 0.068,
-        0.78,
-        tip - 0.008,
-        1.04,
-        tip - 0.02,
-      );
-      brush.bezierCurveTo(
-        0.91,
-        tip + 0.018,
-        0.81,
-        tip + 0.086,
-        0.7,
-        elbow + 0.095,
-      );
-      brush.quadraticCurveTo(0.6, elbow + 0.13, 0.51, elbow + 0.152);
-      brush.bezierCurveTo(0.34, elbow + 0.168, 0.17, 0.109, 0.013, 0.077);
-      brush.closePath();
-      const plumage = brush.createLinearGradient(0.08, 0, 1.04, 0);
-      if (near) {
-        plumage.addColorStop(0, depth > 0.7 ? "#ebd9b7" : "#bcb0a5");
-        plumage.addColorStop(0.49, depth > 0.7 ? "#dfcbaa" : "#ac9e94");
-        plumage.addColorStop(0.74, depth > 0.7 ? "#c6b79d" : "#a29690");
-      } else {
-        plumage.addColorStop(0, "#8d8582");
-        plumage.addColorStop(0.46, "#b2a595");
-        plumage.addColorStop(0.74, "#a2958b");
-      }
-      plumage.addColorStop(0.82, "#696569");
-      plumage.addColorStop(1, "#515158");
-      brush.fillStyle = plumage;
-      brush.fill();
-      brush.strokeStyle = depth > 0.7 ? "#776e65" : "#615a5b";
-      brush.lineWidth = depth > 0.7 ? 0.021 : 0.036;
-      brush.lineJoin = "round";
-      brush.stroke();
-      if (depth > 0.7) {
-        brush.beginPath();
-        brush.moveTo(0.09, -0.006);
-        brush.quadraticCurveTo(0.31, elbow - 0.053, 0.46, elbow - 0.035);
-        brush.quadraticCurveTo(0.55, elbow - 0.051, 0.63, elbow - 0.023);
-        brush.strokeStyle = "#f3dfbb";
-        brush.lineWidth = 0.018;
-        brush.stroke();
-        brush.beginPath();
-        brush.moveTo(0.71, elbow + 0.061);
-        brush.quadraticCurveTo(0.84, tip + 0.044, 0.96, tip - 0.002);
-        brush.strokeStyle = "#a1978c";
-        brush.lineWidth = 0.014;
-        brush.stroke();
-      }
-      brush.restore();
-    }
-
     function birds(time) {
-      const [left, right, altitude, arc] = set.flight;
-      const wingSpan = Math.max(
-        21,
-        Math.min(44, artWidth * (portrait ? 0.048 : 0.026)),
-      );
+      const [[left, lower], [right, upper]] = set.flight;
+      const halfSpan = Math.min(12, artWidth * (portrait ? 0.0133 : 0.0068));
+
       for (const gull of gulls) {
-        const close = gull.depth === 1;
-        const duration = close ? 9.2 : 12.5;
-        const clock = time + (close ? 2.3 : 5.1) - gull.lag;
-        const period = duration + (close ? 3.7 : 1.3);
-        const passage = Math.floor(clock / period);
-        const t = (clock % period) / duration;
-        if (t < 0 || t > 1) continue;
-        const east = (passage % 2 === 0) !== close;
-        const position = east ? t : 1 - t;
-        const x = left + (right - left) * position;
-        const bank = Math.sin(t * Math.PI * 2 + gull.beat * 0.44);
-        const y =
-          altitude +
-          gull.lift +
-          arc * (0.53 - 0.78 * Math.sin(t * Math.PI) + 0.27 * bank) +
-          (close ? 0.009 : 0.005) * Math.sin(t * tau * 1.4 + gull.beat);
-        const rhythm = (clock + gull.beat * 1.7 + 1.5) % 5.1;
-        const muscle = smooth(rhythm / 0.4) * smooth((3.3 - rhythm) / 0.58);
-        const beat = clock * (close ? 5.9 : 6.6) + gull.beat;
-        const feather = (delay) =>
-          -0.065 + muscle * 0.95 * Math.sin(beat - delay);
-        const span = wingSpan * gull.depth * (1 + 0.17 * Math.sin(t * Math.PI));
-        const emergence = smooth(t / 0.085) * smooth((1 - t) / 0.09);
+        // Each gull banks into the haze at the far ends of the cove. The
+        // entire orbit is anchored to the distant ridge in the painting.
+        const orbit = time * 0.13 + gull.offset * tau;
+        const across = (1 - Math.cos(orbit)) / 2;
+        const nearness = (1 + Math.sin(orbit)) / 2;
+        const x = left + (right - left) * across;
+        const y = lower + (upper - lower) * across + gull.lift
+          - 0.008 * Math.sin(Math.PI * across) + 0.003 * Math.sin(orbit + gull.phase);
+        const span = halfSpan * gull.size * (0.76 + 0.24 * nearness);
+        const glide = (1 + Math.sin(time * 0.9 + gull.phase)) / 2;
+        const beat = time * 4.1 + gull.phase;
+        const flap = 0.22 + 0.78 * glide;
+        const wing = 0.14 + 0.49 * flap * Math.sin(beat);
+        const tips = 0.13 + 0.63 * flap * Math.sin(beat - 0.62);
+
         brush.save();
-        brush.globalAlpha = emergence * (close ? 0.98 : 0.78);
-        brush.translate(
-          artLeft + artWidth * x,
-          artTop +
-            artHeight * y +
-            span * 0.066 * Math.sin(beat - 0.32) * muscle,
-        );
-        brush.scale(east ? -span : span, span);
-        brush.rotate(
-          -0.09 + 0.19 * bank + 0.045 * muscle * Math.sin(beat - 0.35),
-        );
-        gullWing(1, feather(0), feather(0.54), feather(0.98), gull.depth);
-        // The breast hangs below the shoulders; the slim tail fans out at
-        // the back. The face is drawn last so a passing wing cannot erase it.
+        brush.translate(artLeft + x * artWidth, artTop + y * artHeight);
+        brush.scale(span * (0.65 + 0.35 * Math.abs(Math.sin(orbit))), span);
+        brush.rotate(0.13 * Math.cos(orbit) + 0.055 * Math.sin(beat * 0.49));
+        brush.globalAlpha = (0.57 + 0.20 * nearness) * (1 - 0.14 * twilight);
+        brush.fillStyle = "#665d67";
+        // At this distance the shoulders and paired wingtips read as a
+        // single tapered brushstroke, just a few pixels above the headland.
         brush.beginPath();
-        brush.moveTo(-0.39, 0.093);
-        brush.quadraticCurveTo(-0.405, -0.007, -0.289, -0.018);
-        brush.quadraticCurveTo(-0.196, -0.031, -0.116, -0.015);
-        brush.quadraticCurveTo(0.007, -0.08, 0.135, -0.038);
-        brush.lineTo(0.409, -0.098);
-        brush.quadraticCurveTo(0.385, -0.037, 0.354, -0.015);
-        brush.lineTo(0.389, -0.024);
-        brush.quadraticCurveTo(0.346, 0.012, 0.297, 0.027);
-        brush.quadraticCurveTo(0.176, 0.017, 0.069, 0.075);
-        brush.quadraticCurveTo(-0.073, 0.176, -0.226, 0.134);
-        brush.quadraticCurveTo(-0.328, 0.14, -0.39, 0.093);
-        brush.closePath();
-        brush.fillStyle = close ? "#e0d3b9" : "#b9aa9c";
+        brush.moveTo(-1, -tips);
+        brush.quadraticCurveTo(-0.62, -wing - 0.12, -0.4, -wing);
+        brush.quadraticCurveTo(-0.2, -wing + 0.025, 0, -0.02);
+        brush.quadraticCurveTo(0.22, -wing - 0.12, 0.47, -wing - 0.085);
+        brush.quadraticCurveTo(0.7, -wing - 0.10, 1, -tips - 0.095);
+        brush.quadraticCurveTo(0.73, -wing + 0.07, 0.5, -wing + 0.065);
+        brush.quadraticCurveTo(0.27, -wing + 0.09, 0.07, 0.13);
+        brush.quadraticCurveTo(-0.015, 0.225, -0.11, 0.095);
+        brush.quadraticCurveTo(-0.26, -wing + 0.16, -0.46, -wing + 0.12);
+        brush.quadraticCurveTo(-0.75, -wing + 0.065, -1, -tips);
         brush.fill();
-        brush.strokeStyle = "#706963";
-        brush.lineWidth = close ? 0.024 : 0.034;
-        brush.stroke();
-        gullWing(-1, feather(0.09), feather(0.64), feather(1.12), gull.depth);
-        brush.beginPath();
-        brush.moveTo(-0.235, 0.086);
-        brush.quadraticCurveTo(-0.29, 0.124, -0.363, 0.101);
-        brush.quadraticCurveTo(-0.404, 0.089, -0.391, 0.049);
-        brush.quadraticCurveTo(-0.381, -0.009, -0.291, -0.009);
-        brush.quadraticCurveTo(-0.251, -0.006, -0.215, 0.023);
-        brush.fillStyle = close ? "#f2e2c3" : "#c7b7a6";
-        brush.fill();
-        brush.beginPath();
-        brush.moveTo(-0.38, 0.043);
-        brush.lineTo(-0.53, 0.097);
-        brush.lineTo(-0.463, 0.112);
-        brush.lineTo(-0.378, 0.086);
-        brush.fillStyle = close ? "#b68b52" : "#8d7661";
-        brush.fill();
-        if (close) {
-          brush.beginPath();
-          brush.arc(-0.34, 0.04, 0.014, 0, tau);
-          brush.fillStyle = "#514b47";
-          brush.fill();
-        }
         brush.restore();
       }
     }
@@ -986,7 +863,7 @@
         brush.arc(x, y, mote.size * 2.9, 0, tau);
         brush.fill();
         brush.fillStyle = "#fff0b4";
-        brush.globalAlpha = light * (0.52 + 0.18 * twilight);
+        brush.globalAlpha = light * (0.45 + 0.16 * twilight);
         brush.beginPath();
         brush.arc(x, y, mote.size, 0, tau);
         brush.fill();
@@ -1002,7 +879,7 @@
           height * (petal.height + 0.55 * progress + 0.018 * Math.cos(drift));
         const size = Math.max(2.6, Math.min(4.5, width * 0.0046));
         brush.globalAlpha =
-          0.72 * Math.min(1, progress * 9, (1 - progress) * 8);
+          0.57 * Math.min(1, progress * 9, (1 - progress) * 8);
         brush.fillStyle = petal.color;
         brush.save();
         brush.translate(x, y);

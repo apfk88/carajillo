@@ -11,7 +11,7 @@
       name="description"
       content="A seaside café, a song, and a carajillo. Make one with equal parts espresso and Licor 43."
     />
-    <title>Carajillos are a great drink · Such a Great Drink</title>
+    <title>The Carajillo is a great drink</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%233d4c37'/%3E%3Cpath fill='%23efcd83' d='M13 22h38l-4 29H17z'/%3E%3Cpath fill='%23693c25' d='M17 28h30l-3 19H20z'/%3E%3C/svg%3E"
@@ -81,24 +81,45 @@
     </svg>
     <a class="skip-link" href="#recipe">Skip to the recipe</a>
     <main>
-      <h1 class="sr-only">Carajillos are a great drink</h1>
-      <figure class="scene" id="cafe">
-        <picture class="painting">
-          <source
-            media="(max-width: 700px) and (max-aspect-ratio: 1/1), (max-aspect-ratio: 4/5)"
-            srcset="assets/cafe-portrait.webp"
-          />
-          <img
-            id="cafe-art"
-            src="assets/cafe.webp"
-            alt="Gulls cross the harbor, vines stir in the breeze, and ice rocks in a glass of carajillo at sunset."
-            width="1672"
-            height="941"
-            fetchpriority="high"
-          />
-        </picture>
+      <div class="scene" id="cafe">
+        <div class="painting-plane">
+          <picture class="painting">
+            <source
+              media="(max-width: 700px) and (max-aspect-ratio: 4/5), (max-width: 900px) and (max-aspect-ratio: 2/3)"
+              srcset="assets/cafe-portrait.webp"
+            />
+            <img
+              id="cafe-art"
+              src="assets/cafe.webp"
+              alt="Distant gulls circle above the harbor, vines stir in the breeze, and ice rocks in a glass of carajillo at sunset."
+              width="1672"
+              height="941"
+              fetchpriority="high"
+            />
+          </picture>
+          <h1 class="wall-lettering">
+            <span class="sr-only">The Carajillo is a great drink</span>
+            <svg aria-hidden="true" viewBox="0 0 400 217">
+              <defs>
+                <filter id="paint-grain" x="-2%" y="-3%" width="104%" height="106%" color-interpolation-filters="sRGB">
+                  <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="29" result="grain"/>
+                  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .85 0 0 0 .41" result="pigment" />
+                  <feComposite in="SourceGraphic" in2="pigment" operator="in" />
+                </filter>
+              </defs>
+              <g text-anchor="middle" filter="url(#paint-grain)">
+                <g class="sign-strokes" fill="none" stroke="currentColor" stroke-linecap="round">
+                  <path d="M115 41 Q131 39 151 41 M248 41 Q266 39 286 41"/>
+                </g>
+                <text class="sign-the" x="200" y="50">The</text>
+                <text class="sign-name" x="198" y="139">Carajillo</text>
+                <text class="sign-line" x="200" y="199">is a great drink</text>
+              </g>
+            </svg>
+          </h1>
+        </div>
         <canvas id="ambience" aria-hidden="true"></canvas>
-      </figure>
+      </div>
       <section id="music" class="record-player" aria-labelledby="song-title">
         <div class="record-inner">
           <div class="record-jacket">
@@ -186,11 +207,8 @@
       <section class="recipe" id="recipe" aria-labelledby="recipe-title">
         <div class="recipe-inner">
           <header class="recipe-heading">
-            <h2 id="recipe-title">The house <em>recipe.</em></h2>
-            <p class="ingredients">
-              <strong>2 oz</strong> espresso <span aria-hidden="true">+</span
-              ><span class="sr-only">and</span> <strong>2 oz</strong> Licor 43
-            </p>
+            <h2 id="recipe-title">2 ingredients, 2 minutes</h2>
+            <p class="ingredients">2 oz espresso and 2 oz Licor 43</p>
           </header>
           <ol class="recipe-steps" role="list">
             <li class="recipe-step">
@@ -293,13 +311,7 @@
       </section>
     </main>
     <footer>
-      <a class="footer-mark" href="#cafe"
-        ><svg aria-hidden="true"><use href="#i-sun" /></svg>Such a Great Drink,
-        Inc.</a
-      >
-      <a class="back-link" href="#cafe"
-        >Back to the café <span aria-hidden="true">↑</span></a
-      >
+      <span class="footer-mark"><svg aria-hidden="true"><use href="#i-sun" /></svg>Such a Great Drink, Inc.</span>
     </footer>
   </body>
 </html>

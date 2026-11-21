@@ -6,7 +6,6 @@
     if (!scene || !brush) return;
 
     const artwork = scene.querySelector("#cafe-art");
-    const song = document.getElementById("song");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const tau = 2 * Math.PI;
     let seed = 43;
@@ -40,12 +39,12 @@
     ];
     let width = 0;
     let height = 0;
+    let density = 1;
     let portrait = false;
     let visible = true;
     let frame = 0;
     let previous = null;
     let elapsed = 0;
-    let musicLight = 0;
     let artWidth = 0;
     let artHeight = 0;
     let artLeft = 0;
@@ -76,43 +75,44 @@
         [0.819, 0.191],
         [0.628, 0.271],
       ],
+      foam: [
+        [0.677, 0.651],
+        [0.741, 0.653],
+        [0.771, 0.649],
+      ],
       patches: [
+        // The cloud crown, the lower shelf and the thin streak over the sun.
+        { kind: "cloud", x: 0.761, y: 0.208, w: 0.32, h: 0.22, travel: 0.016 },
+        { kind: "cloud", x: 0.643, y: 0.274, w: 0.23, h: 0.13, travel: 0.011 },
         {
-          x: 0.743,
-          y: 0.224,
-          w: 0.25,
-          h: 0.21,
-          sway: 0.0044,
-          lift: 0.0009,
-          rate: 0.27,
+          kind: "cloud",
+          x: 0.523,
+          y: 0.319,
+          w: 0.166,
+          h: 0.085,
+          travel: 0.0075,
+        },
+        { kind: "vine", x: 0.058, y: 0.188, w: 0.135, h: 0.29, travel: 0.0052 },
+        {
+          kind: "vine",
+          x: 0.026,
+          y: 0.424,
+          w: 0.064,
+          h: 0.228,
+          travel: 0.0056,
         },
         {
+          kind: "vine",
           x: 0.531,
           y: 0.096,
-          w: 0.19,
-          h: 0.19,
-          sway: 0.0016,
-          lift: 0.001,
-          rate: 0.91,
+          w: 0.185,
+          h: 0.182,
+          travel: 0.0061,
         },
-        {
-          x: 0.39,
-          y: 0.406,
-          w: 0.068,
-          h: 0.23,
-          sway: 0.0018,
-          lift: 0.0009,
-          rate: 0.78,
-        },
-        {
-          x: 0.883,
-          y: 0.706,
-          w: 0.068,
-          h: 0.15,
-          sway: 0.0009,
-          lift: 0.0005,
-          rate: 0.6,
-        },
+        { kind: "vine", x: 0.626, y: 0.146, w: 0.071, h: 0.12, travel: 0.0057 },
+        { kind: "vine", x: 0.447, y: 0.206, w: 0.09, h: 0.17, travel: 0.0053 },
+        { kind: "vine", x: 0.405, y: 0.374, w: 0.056, h: 0.2, travel: 0.0042 },
+        { kind: "cloth", x: 0.882, y: 0.71, w: 0.058, h: 0.15, travel: 0.0018 },
       ],
     };
     const portraitSet = {
@@ -135,42 +135,56 @@
         [0.875, 0.428],
         [0.574, 0.461],
       ],
+      foam: [
+        [0.605, 0.752],
+        [0.684, 0.754],
+        [0.794, 0.749],
+      ],
       patches: [
         {
-          x: 0.736,
-          y: 0.428,
-          w: 0.34,
-          h: 0.123,
-          sway: 0.006,
-          lift: 0.0008,
-          rate: 0.27,
+          kind: "cloud",
+          x: 0.723,
+          y: 0.424,
+          w: 0.391,
+          h: 0.139,
+          travel: 0.023,
         },
         {
-          x: 0.514,
-          y: 0.327,
-          w: 0.22,
-          h: 0.1,
-          sway: 0.0039,
-          lift: 0.001,
-          rate: 0.91,
+          kind: "cloud",
+          x: 0.546,
+          y: 0.471,
+          w: 0.284,
+          h: 0.078,
+          travel: 0.017,
         },
         {
-          x: 0.214,
-          y: 0.44,
-          w: 0.135,
-          h: 0.077,
-          sway: 0.0035,
-          lift: 0.0007,
-          rate: 0.78,
+          kind: "cloud",
+          x: 0.322,
+          y: 0.477,
+          w: 0.205,
+          h: 0.071,
+          travel: 0.012,
+        },
+        { kind: "vine", x: 0.079, y: 0.106, w: 0.148, h: 0.189, travel: 0.01 },
+        { kind: "vine", x: 0.819, y: 0.11, w: 0.192, h: 0.152, travel: 0.008 },
+        { kind: "vine", x: 0.538, y: 0.323, w: 0.22, h: 0.101, travel: 0.011 },
+        { kind: "vine", x: 0.332, y: 0.37, w: 0.208, h: 0.108, travel: 0.01 },
+        { kind: "vine", x: 0.165, y: 0.445, w: 0.155, h: 0.079, travel: 0.009 },
+        {
+          kind: "vine",
+          x: 0.121,
+          y: 0.525,
+          w: 0.096,
+          h: 0.109,
+          travel: 0.0075,
         },
         {
-          x: 0.942,
-          y: 0.752,
-          w: 0.107,
-          h: 0.097,
-          sway: 0.0016,
-          lift: 0.0004,
-          rate: 0.6,
+          kind: "cloth",
+          x: 0.943,
+          y: 0.755,
+          w: 0.093,
+          h: 0.094,
+          travel: 0.0022,
         },
       ],
     };
@@ -238,7 +252,7 @@
       nightPainting = null;
       patches = set.patches.map((patch) => ({
         ...patch,
-        tile: makeTile(artwork, patch),
+        layers: [{ night: false, tile: makeTile(artwork, patch) }],
       }));
     }
 
@@ -262,6 +276,23 @@
       );
       // Feather into the matching brushstrokes around each element.
       pen.globalCompositeOperation = "destination-in";
+      if (patch.kind === "cloud") {
+        // Keep the brass lever in front of the moving sky perfectly still.
+        const cutoff = portrait ? 0.897 : 0.882;
+        const sourceLeft = patch.x - patch.w / 2;
+        if (sourceLeft + patch.w > cutoff - 0.03) {
+          const feather = pen.createLinearGradient(
+            ((cutoff - 0.03 - sourceLeft) / patch.w) * tile.width,
+            0,
+            ((cutoff - sourceLeft) / patch.w) * tile.width,
+            0,
+          );
+          feather.addColorStop(0, "#000");
+          feather.addColorStop(1, "transparent");
+          pen.fillStyle = feather;
+          pen.fillRect(0, 0, tile.width, tile.height);
+        }
+      }
       pen.scale(tile.width / 2, tile.height / 2);
       const fade = pen.createRadialGradient(1, 1, 0, 1, 1, 1);
       fade.addColorStop(0, "#000");
@@ -272,41 +303,92 @@
       return tile;
     }
 
+    // Cloud bands slide past one another at different speeds. Vines remain
+    // attached at the stem; their tips bend first with the breeze and then
+    // spring back. Shearing each adjoining strip keeps painted outlines whole.
+    function drawWind(patch, time) {
+      const isCloud = patch.kind === "cloud";
+      const left = artLeft + (patch.x - patch.w / 2) * artWidth;
+      const top = artTop + (patch.y - patch.h / 2) * artHeight;
+      const w = patch.w * artWidth;
+      const h = patch.h * artHeight;
+      const rows = isCloud ? 7 : 9;
+      const phase = patch.x * 8;
+      const gust = Math.pow(
+        0.5 + 0.5 * Math.sin(time * 0.72 - phase * 0.34 + 0.8),
+        2,
+      );
+      const bend = (v) => {
+        if (isCloud) {
+          const drift =
+            0.8 * Math.sin(time * 0.161 + phase * 0.12 - v * 0.42) +
+            0.2 * Math.sin(time * 0.056 - phase);
+          return (
+            patch.travel *
+            artWidth *
+            drift *
+            (0.65 + 0.45 * Math.sin(v * Math.PI))
+          );
+        }
+        const sway =
+          0.34 * Math.sin(time * 1.77 + phase - 1.75 * v) +
+          gust * (0.67 + 0.26 * Math.sin(time * 4.5 + phase - 3 * v));
+        return patch.travel * artWidth * sway * (0.1 + 1.2 * v * v);
+      };
+
+      let from = bend(0);
+      let stripTop = Math.round(top * density) / density;
+      for (let i = 0; i < rows; i++) {
+        const v = i / rows;
+        const next = (i + 1) / rows;
+        const to = bend(next);
+        // Align adjoining translucent strips to the backing-store pixel grid.
+        // Subpixel coverage or overlap would leave a line in the feathered edge.
+        const stripBottom = Math.round((top + next * h) * density) / density;
+        const stripHeight = stripBottom - stripTop;
+        if (stripHeight <= 0) continue;
+        brush.save();
+        brush.translate(left + from, stripTop);
+        brush.transform(1, 0, (to - from) / stripHeight, 1, 0, 0);
+        for (const layer of patch.layers) {
+          const opacity = layer.night ? twilight : 1 - twilight;
+          if (!opacity) continue;
+          brush.globalAlpha = opacity;
+          const tile = layer.tile;
+          brush.drawImage(
+            tile,
+            0,
+            tile.height * v,
+            tile.width,
+            tile.height / rows,
+            0,
+            0,
+            w,
+            stripHeight,
+          );
+        }
+        brush.restore();
+        from = to;
+        stripTop = stripBottom;
+      }
+    }
+
     function paintedLayers(time) {
       if (twilight > 0 && artwork?.naturalWidth) {
         if (!nightPainting) {
           nightPainting = nightPlate();
-          for (const patch of patches)
-            patch.nightTile = makeTile(nightPainting, patch);
+          for (const patch of patches) {
+            patch.layers.push({
+              night: true,
+              tile: makeTile(nightPainting, patch),
+            });
+          }
         }
         brush.globalAlpha = twilight;
         brush.drawImage(nightPainting, artLeft, artTop, artWidth, artHeight);
+        brush.globalAlpha = 1;
       }
-      for (const patch of patches) {
-        const phase = time * patch.rate + patch.x;
-        const x = patch.x - patch.w / 2 + patch.sway * Math.sin(phase);
-        const y = patch.y - patch.h / 2 + patch.lift * Math.sin(phase * 1.3);
-        const px = artLeft + x * artWidth;
-        const py = artTop + y * artHeight;
-        brush.globalAlpha = 1 - twilight;
-        brush.drawImage(
-          patch.tile,
-          px,
-          py,
-          patch.w * artWidth,
-          patch.h * artHeight,
-        );
-        if (twilight > 0 && patch.nightTile) {
-          brush.globalAlpha = twilight;
-          brush.drawImage(
-            patch.nightTile,
-            px,
-            py,
-            patch.w * artWidth,
-            patch.h * artHeight,
-          );
-        }
-      }
+      for (const patch of patches) drawWind(patch, time);
       brush.globalAlpha = 1;
     }
 
@@ -367,7 +449,7 @@
         const y = artTop + artHeight * (horizon + (shore - horizon) * distance);
         const size =
           artWidth * glint.length * (0.12 + distance * 0.35) * shimmer;
-        brush.globalAlpha = shimmer * (0.35 + musicLight * 0.15);
+        brush.globalAlpha = shimmer * (0.46 - twilight * 0.11);
         brush.lineWidth = 0.6 + glint.y * 0.8;
         brush.beginPath();
         brush.moveTo(x - size, y);
@@ -471,6 +553,46 @@
       }
     }
 
+    function cremaBubbles(time) {
+      // A pocket of trapped air escapes near an ice cube, settles at the
+      // crema, then opens. Long, offset rests keep the coffee almost still.
+      for (let i = 0; i < set.foam.length; i++) {
+        const [cx, cy] = set.foam[i];
+        const since = (time + i * 4.3 + 0.8) % (8.7 + i * 2.4);
+        if (since > 3.4) continue;
+        const progress = since / 3.4;
+        const rise = smooth(Math.min(1, progress / 0.79));
+        const radius = Math.max(
+          0.6,
+          Math.min(1.75, artWidth * (portrait ? 0.0023 : 0.00115)),
+        );
+        const x =
+          artLeft + cx * artWidth + radius * 0.62 * Math.sin(rise * 4 + i);
+        const y = artTop + cy * artHeight + (1 - rise) * radius * 7.3;
+        const r = radius * (0.43 + 0.57 * rise);
+        brush.lineWidth = Math.max(0.46, radius * 0.33);
+        brush.globalAlpha =
+          0.65 * Math.min(1, progress * 7, (1 - progress) * 8);
+        if (progress < 0.82) {
+          brush.beginPath();
+          brush.ellipse(x, y, r * 0.76, r, -0.18, 0, tau);
+          brush.strokeStyle = "#a96730";
+          brush.stroke();
+          brush.beginPath();
+          brush.arc(x - r * 0.1, y - r * 0.07, r * 0.76, 3.55, 5.22);
+          brush.strokeStyle = "#ffdfa0";
+          brush.stroke();
+        } else {
+          const opening = (progress - 0.82) / 0.18;
+          brush.beginPath();
+          brush.ellipse(x, y, r * (1 + 0.8 * opening), r * 0.27, 0, 0.3, 5.9);
+          brush.strokeStyle = "#eebc71";
+          brush.stroke();
+        }
+      }
+      brush.globalAlpha = 1;
+    }
+
     function dust(time) {
       for (const mote of motes) {
         const phase = mote.phase;
@@ -483,7 +605,7 @@
         brush.arc(x, y, mote.size * 2.9, 0, tau);
         brush.fill();
         brush.fillStyle = "#fff0b4";
-        brush.globalAlpha = light * (0.5 + 0.22 * musicLight);
+        brush.globalAlpha = light * (0.52 + 0.18 * twilight);
         brush.beginPath();
         brush.arc(x, y, mote.size, 0, tau);
         brush.fill();
@@ -523,6 +645,7 @@
       brush.globalAlpha = 1;
       steam(time);
       condensation(time);
+      cremaBubbles(time);
       dust(time);
       fallingPetals(time);
       brush.globalAlpha = 1;
@@ -554,14 +677,14 @@
         bounds.top +
         ((imageBounds.height - artHeight) * parseFloat(position[1])) / 100;
       cachePatches();
-      const scale = Math.min(
+      density = Math.min(
         window.devicePixelRatio || 1,
         1.5,
         Math.sqrt(2200000 / Math.max(1, width * height)),
       );
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-      brush.setTransform(scale, 0, 0, scale, 0, 0);
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      brush.setTransform(density, 0, 0, density, 0, 0);
       paint(elapsed);
     }
 
@@ -571,17 +694,11 @@
       if (delta >= 1000 / 30) {
         const seconds = Math.min(delta / 1000, 0.1);
         elapsed += seconds;
-        musicLight +=
-          (Number(document.body.classList.contains("is-playing")) -
-            musicLight) *
-          seconds;
-        // Pausing the song holds the light; seeking or replaying sets it directly.
-        if (song && Number.isFinite(song.duration) && song.duration > 0) {
-          twilight = smooth(
-            ((song.ended ? 1 : song.currentTime / song.duration) - 0.017) /
-              0.983,
-          );
-        }
+        // A long independent loop gives the village a brief blue hour.
+        // The first twenty seconds stay in full golden light.
+        twilight =
+          0.93 *
+          smooth(((1 - Math.cos((elapsed * tau) / 300)) / 2 - 0.045) / 0.955);
         paint(elapsed);
         previous = now;
       }
@@ -591,12 +708,7 @@
     function updatePlayback() {
       cancelAnimationFrame(frame);
       previous = null;
-      if (
-        visible &&
-        !document.hidden &&
-        !motion.matches &&
-        !document.documentElement.classList.contains("motion-paused")
-      ) {
+      if (visible && !document.hidden && !motion.matches) {
         frame = requestAnimationFrame(tick);
       }
     }
@@ -609,7 +721,6 @@
       updatePlayback();
     }).observe(scene);
     document.addEventListener("visibilitychange", updatePlayback);
-    window.addEventListener("cafe-motion-change", updatePlayback);
     motion.addEventListener("change", updatePlayback);
     updatePlayback();
   }

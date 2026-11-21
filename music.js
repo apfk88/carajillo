@@ -1,91 +1,128 @@
 (() => {
+  const player = document.getElementById("music");
   const song = document.getElementById("song");
-  if (!song) return;
+  const toggle = player?.querySelector("[data-song-toggle]");
+  const range = player?.querySelector("[data-song-range]");
+  if (!song || !toggle || !range) return;
 
-  const elements = (name) => document.querySelectorAll(`[data-song-${name}]`);
-  const buttons = elements("toggle");
-  const ranges = elements("range");
-  const elapsed = elements("elapsed");
-  const duration = elements("duration");
-  const labels = elements("label");
-  const status = elements("status");
+  const elapsed = player.querySelector("[data-song-elapsed]");
+  const duration = player.querySelector("[data-song-duration]");
+  const status = document.querySelector("[data-song-status]");
+  let isDragging = false;
+  let seekedToEnd = false;
 
   function clock(seconds) {
     const whole = Math.floor(seconds);
-    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+    return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
   }
 
-  function setText(nodes, text) {
-    for (const node of nodes) {
-      if (node.textContent !== text) node.textContent = text;
-    }
+  function announce(message) {
+    if (status) status.textContent = message;
   }
 
   function updateTime() {
     const ready = Number.isFinite(song.duration) && song.duration > 0;
+    range.disabled = !ready;
     const end = ready ? clock(Math.round(song.duration)) : "–:––";
-    const current = song.ended && ready ? end : clock(song.currentTime || 0);
-    setText(elapsed, current);
-    setText(duration, end);
-    for (const range of ranges) {
-      range.disabled = !ready;
-      if (ready) {
-        range.max = String(song.duration);
-        range.value = String(song.currentTime);
-        range.setAttribute("aria-valuetext", `${current} of ${end}`);
-      }
+    const position = isDragging ? range.valueAsNumber : song.currentTime || 0;
+    const current = song.ended && ready && !isDragging ? end : clock(position);
+    if (duration) duration.textContent = end;
+    if (elapsed) elapsed.textContent = current;
+    if (ready) {
+      range.max = String(song.duration);
+      if (!isDragging) range.value = String(position);
+      range.setAttribute("aria-valuetext", current + " of " + end);
     }
+    player.style.setProperty(
+      "--song-progress",
+      (ready ? (100 * position) / song.duration : 0) + "%",
+    );
   }
 
   function updatePlayback() {
     const playing = !song.paused && !song.ended && !song.error;
-    document.body.classList.toggle("is-playing", playing);
-    setText(labels, playing ? "Pause the song" : "Play the song");
-    for (const button of buttons) {
-      button.setAttribute(
-        "aria-label",
-        `${playing ? "Pause" : "Play"} Carajillo Carajillo`,
-      );
-    }
+    player.classList.toggle("is-playing", playing);
+    toggle.setAttribute(
+      "aria-label",
+      (playing ? "Pause" : "Play") + " Carajillo Carajillo",
+    );
   }
 
-  async function toggleSong() {
-    setText(status, "");
+  toggle.addEventListener("click", async () => {
+    announce("");
     if (!song.paused && !song.ended) {
       song.pause();
       return;
     }
     if (song.error) song.load();
-    if (song.ended) song.currentTime = 0;
+    // Some browsers report ended=false after a paused seek to the end.
+    if (song.ended || seekedToEnd || song.currentTime >= song.duration) {
+      song.currentTime = 0;
+      seekedToEnd = false;
+    }
     try {
       await song.play();
     } catch (error) {
-      if (error.name !== "AbortError") {
-        setText(status, "The song couldn’t play. Tap play to try again.");
-      }
+      if (error.name !== "AbortError")
+        announce("The song couldn’t play. Try pressing play again.");
       updatePlayback();
     }
-  }
+  });
 
-  for (const button of buttons) {
-    button.setAttribute("aria-controls", song.id);
-    button.addEventListener("click", toggleSong);
+  range.min = "0";
+  range.step = "0.1";
+  if (
+    !range.getAttribute("aria-label") &&
+    !range.getAttribute("aria-labelledby") &&
+    !range.labels?.length
+  ) {
+    range.setAttribute("aria-label", "Song position");
   }
-  for (const range of ranges) {
-    range.min = "0";
-    range.step = "any";
-    if (
-      !range.hasAttribute("aria-label") &&
-      !range.hasAttribute("aria-labelledby") &&
-      !range.labels?.length
-    ) {
-      range.setAttribute("aria-label", "Song position");
+  range.addEventListener("input", () => {
+    if (!Number.isFinite(song.duration)) return;
+    seekedToEnd = range.valueAsNumber >= song.duration - 0.05;
+    song.currentTime = range.valueAsNumber;
+    updateTime();
+  });
+  range.addEventListener("pointerdown", () => {
+    isDragging = true;
+  });
+  function finishDrag() {
+    if (isDragging) {
+      isDragging = false;
+      updateTime();
     }
-    range.addEventListener("input", () => {
-      if (Number.isFinite(song.duration))
-        song.currentTime = range.valueAsNumber;
-    });
   }
+  window.addEventListener("pointerup", finishDrag);
+  window.addEventListener("pointercancel", finishDrag);
+  window.addEventListener("blur", finishDrag);
+
+  range.addEventListener("keydown", (event) => {
+    if (!Number.isFinite(song.duration)) return;
+    let next;
+    switch (event.key) {
+      case "ArrowLeft":
+      case "ArrowDown":
+        next = song.currentTime - 5;
+        break;
+      case "ArrowRight":
+      case "ArrowUp":
+        next = song.currentTime + 5;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = song.duration;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    seekedToEnd = next >= song.duration;
+    song.currentTime = Math.max(0, Math.min(song.duration, next));
+    updateTime();
+  });
 
   for (const event of [
     "loadedmetadata",
@@ -102,8 +139,12 @@
   }
   song.addEventListener("error", () => {
     updatePlayback();
-    setText(status, "The song couldn’t load. Tap play to try again.");
+    announce("The song couldn’t load. Try pressing play again.");
   });
-  updatePlayback();
+  toggle.setAttribute("aria-controls", song.id);
+  range.setAttribute("aria-controls", song.id);
   updateTime();
+  updatePlayback();
+  player.classList.add("player-ready");
+  song.hidden = true;
 })();

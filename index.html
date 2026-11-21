@@ -11,7 +11,7 @@
       name="description"
       content="A seaside café, a song, and a carajillo. Make one with equal parts espresso and Licor 43."
     />
-    <title>Carajillo, Carajillo · Such a Great Drink</title>
+    <title>Carajillos are a great drink · Such a Great Drink</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%233d4c37'/%3E%3Cpath fill='%23efcd83' d='M13 22h38l-4 29H17z'/%3E%3Cpath fill='%23693c25' d='M17 28h30l-3 19H20z'/%3E%3C/svg%3E"
@@ -31,10 +31,13 @@
       crossorigin
     />
     <link rel="stylesheet" href="cafe.css" />
+    <link rel="stylesheet" href="record.css" />
     <script defer src="music.js"></script>
     <script defer src="ambience.js"></script>
-    <script defer src="cafe.js"></script>
+    <script defer src="brew-animation.js"></script>
+    <script defer src="mix-animation.js"></script>
     <script defer src="recipe-art.js"></script>
+    <script defer src="cafe.js"></script>
   </head>
   <body>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -52,28 +55,6 @@
           stroke-linecap="round"
         />
       </symbol>
-      <symbol id="i-book" viewBox="0 0 24 24">
-        <g
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        >
-          <path
-            d="M12 6C9.8 4.5 6 4 3 5v13c3-.9 6.8-.5 9 1 2.2-1.5 6-1.9 9-1V5c-3-1-6.8-.5-9 1z"
-          />
-          <path d="M12 6v13" />
-        </g>
-      </symbol>
-      <symbol id="i-wave" viewBox="0 0 24 24">
-        <path
-          d="M2 11c2.5-5 4.2-5 6.7 0s4.2 5 6.6 0 4.2-5 6.7 0M2 16c2.5-5 4.2-5 6.7 0s4.2 5 6.6 0 4.2-5 6.7 0"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          stroke-linecap="round"
-        />
-      </symbol>
       <symbol id="i-sun" viewBox="0 0 42 42">
         <g
           stroke="currentColor"
@@ -86,8 +67,17 @@
           />
         </g>
       </symbol>
-    </svg>
 
+      <symbol id="song-wave" viewBox="0 0 540 60" preserveAspectRatio="none">
+        <path
+          d="M2 25v10 M7 19v22 M12 23v14 M17 21v18 M22 19v22 M27 18v24 M32 21v18 M37 20v20 M42 19v22 M47 17v26 M52 18v24 M57 19v22 M62 14v32 M67 17v26 M72 20v20 M77 18v24 M82 22v16 M87 17v26 M92 20v20 M97 19v22 M102 25v10 M107 26v8 M112 15v30 M117 11v38 M122 10v40 M127 11v38 M132 11v38 M137 11v38 M142 11v38 M147 11v38 M152 11v38 M157 10v40 M162 12v36 M167 17v26 M172 16v28 M177 10v40 M182 10v40 M187 10v40 M192 10v40 M197 9v42 M202 9v42 M207 8v44 M212 11v38 M217 16v28 M222 14v32 M227 18v24 M232 18v24 M237 17v26 M242 18v24 M247 17v26 M252 16v28 M257 18v24 M262 19v22 M267 25v10 M272 15v30 M277 7v46 M282 7v46 M287 8v44 M292 8v44 M297 7v46 M302 8v44 M307 7v46 M312 11v38 M317 15v30 M322 12v36 M327 7v46 M332 7v46 M337 7v46 M342 8v44 M347 8v44 M352 7v46 M357 7v46 M362 14v32 M367 16v28 M372 17v26 M377 19v22 M382 16v28 M387 16v28 M392 16v28 M397 17v26 M402 19v22 M407 18v24 M412 18v24 M417 18v24 M422 18v24 M427 17v26 M432 13v34 M437 6v48 M442 5v50 M447 6v48 M452 5v50 M457 3v54 M462 3v54 M467 3v54 M472 7v46 M477 10v40 M482 8v44 M487 4v52 M492 4v52 M497 4v52 M502 3v54 M507 3v54 M512 4v52 M517 3v54 M522 8v44 M527 10v40 M532 10v40 M537 26v8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.65"
+          stroke-linecap="round"
+        />
+      </symbol>
+    </svg>
     <a class="skip-link" href="#recipe">Skip to the recipe</a>
     <main>
       <section class="scene" id="cafe" aria-labelledby="cafe-title">
@@ -107,249 +97,218 @@
         </picture>
         <canvas id="ambience" aria-hidden="true"></canvas>
         <div class="shade" aria-hidden="true"></div>
-
         <header class="masthead">
           <a class="wordmark" href="#cafe"
             ><svg aria-hidden="true"><use href="#i-sun" /></svg>Such a Great
             Drink</a
           >
-          <a class="recipe-link" href="#recipe"
-            ><svg aria-hidden="true"><use href="#i-book" /></svg>The recipe</a
-          >
+          <nav aria-label="Café">
+            <a href="#music">The song</a><a href="#recipe">The recipe</a>
+          </nav>
         </header>
-        <div class="invitation">
-          <h1 id="cafe-title">Carajillo,<br /><em>Carajillo.</em></h1>
-          <p>
-            Espresso, Licor 43, and the last<br class="desktop-break" />
-            little bit of sunlight.
-          </p>
-          <button class="song-button" type="button" data-song-toggle>
-            <svg class="when-paused" aria-hidden="true">
-              <use href="#i-play" />
-            </svg>
-            <svg class="when-playing" aria-hidden="true">
-              <use href="#i-pause" />
-            </svg>
-            <span data-song-label>Play the song</span>
-            <span class="button-duration" data-song-duration aria-hidden="true"
-              >2:51</span
-            >
-          </button>
-          <div class="hero-seek">
-            <span data-song-elapsed>0:00</span
-            ><input
-              type="range"
-              data-song-range
-              aria-label="Song position"
-              min="0"
-              max="171"
-              value="0"
-            /><span data-song-duration>2:51</span>
+        <div class="wall">
+          <h1 id="cafe-title">Carajillos are a <em>great drink</em></h1>
+          <div class="poem-sheet">
+            <p class="poem">
+              <span>In twilight's glow or morning's blink,</span>
+              <span>In buzzing cafes or by the sink,</span>
+              <span>When coffee meets 43's bold ink,</span>
+              <span>A carajillo whispers, "such a great drink."</span>
+            </p>
           </div>
         </div>
-        <div class="scene-foot">
-          <a class="scroll-link" href="#recipe"
-            ><span class="down-mark" aria-hidden="true">↓</span> Make a
-            carajillo</a
-          >
-          <button
-            class="motion-toggle"
-            id="motion-toggle"
-            type="button"
-            aria-pressed="false"
-            title="Pause animation"
-          >
-            <svg aria-hidden="true"><use href="#i-wave" /></svg
-            ><span>Pause motion</span>
-          </button>
+      </section>
+      <section id="music" class="record-player" aria-labelledby="song-title">
+        <div class="record-inner">
+          <div class="sleeve-art" aria-hidden="true">
+            <div class="vinyl"><span class="vinyl-label"></span></div>
+            <img
+              class="sleeve"
+              src="assets/record-sleeve.webp"
+              alt=""
+              width="528"
+              height="528"
+              loading="lazy"
+            />
+          </div>
+          <div class="record-copy">
+            <p class="record-kicker">On the turntable</p>
+            <h2 id="song-title">Carajillo Carajillo</h2>
+            <div class="deck-controls">
+              <button
+                class="record-toggle"
+                type="button"
+                data-song-toggle
+                aria-label="Play Carajillo Carajillo"
+              >
+                <svg class="when-paused" aria-hidden="true">
+                  <use href="#i-play" /></svg
+                ><svg class="when-playing" aria-hidden="true">
+                  <use href="#i-pause" />
+                </svg>
+              </button>
+              <div class="scrubber">
+                <div class="wave">
+                  <svg
+                    class="wave-base"
+                    viewBox="0 0 540 60"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <use href="#song-wave" width="540" height="60" />
+                  </svg>
+                  <svg
+                    class="wave-played"
+                    viewBox="0 0 540 60"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <use href="#song-wave" width="540" height="60" />
+                  </svg>
+                  <input
+                    aria-label="Song position"
+                    data-song-range
+                    type="range"
+                    min="0"
+                    max="171"
+                    step=".01"
+                    value="0"
+                  />
+                </div>
+                <div class="times">
+                  <span data-song-elapsed>0:00</span
+                  ><span data-song-duration>2:51</span>
+                </div>
+              </div>
+            </div>
+            <audio
+              controls
+              id="song"
+              src="assets/carajillo-carajillo.mp3"
+              aria-label="Carajillo Carajillo"
+              preload="metadata"
+            ></audio>
+            <p class="song-status" role="status" data-song-status></p>
+          </div>
         </div>
       </section>
-
       <section class="recipe" id="recipe" aria-labelledby="recipe-title">
         <div class="recipe-inner">
           <header class="recipe-heading">
             <h2 id="recipe-title">The house <em>recipe.</em></h2>
             <p class="ingredients">
-              <strong>2 oz</strong> espresso <span>+</span>
-              <strong>2 oz</strong> Licor 43
+              <strong>2 oz</strong> espresso <span aria-hidden="true">+</span
+              ><span class="sr-only">and</span> <strong>2 oz</strong> Licor 43
             </p>
           </header>
-
-          <figure class="step-art" data-step="brew">
-            <img
-              id="step-brew"
-              src="assets/brew.webp"
-              loading="lazy"
-              width="1050"
-              height="700"
-              alt="Espresso flowing into a blue and white ceramic cup."
-            />
-            <img
-              id="step-shake"
-              src="assets/shake.webp"
-              loading="lazy"
-              width="1050"
-              height="700"
-              alt="A bartender shaking a chilled silver shaker."
-              aria-hidden="true"
-            />
-            <img
-              id="step-serve"
-              src="assets/serve.webp"
-              loading="lazy"
-              width="1050"
-              height="700"
-              alt="A stream of carajillo falling through a strainer over ice."
-              aria-hidden="true"
-            />
-            <canvas id="recipe-animation" aria-hidden="true"></canvas>
-          </figure>
-
-          <div class="method">
-            <div class="step-tabs" role="tablist" aria-label="Recipe steps">
-              <button
-                role="tab"
-                type="button"
-                id="tab-brew"
-                aria-selected="true"
-                aria-controls="method-brew"
-                data-select="brew"
-              >
-                Brew
-              </button>
-              <button
-                role="tab"
-                type="button"
-                id="tab-shake"
-                aria-selected="false"
-                aria-controls="method-shake"
-                data-select="shake"
-                tabindex="-1"
-              >
-                Shake
-              </button>
-              <button
-                role="tab"
-                type="button"
-                id="tab-serve"
-                aria-selected="false"
-                aria-controls="method-serve"
-                data-select="serve"
-                tabindex="-1"
-              >
-                Serve
-              </button>
-            </div>
-            <div
-              class="step-panel"
-              role="tabpanel"
-              id="method-brew"
-              aria-labelledby="tab-brew"
-              tabindex="0"
-            >
-              <h3>Pull the espresso.</h3>
-              <p>
-                Brew 2 oz of espresso. Go decaf if it’s late. The measure stays
-                the same.
-              </p>
-            </div>
-            <div
-              class="step-panel"
-              role="tabpanel"
-              id="method-shake"
-              aria-labelledby="tab-shake"
-              tabindex="0"
-              hidden
-            >
-              <h3>Shake with ice.</h3>
-              <p>
-                Add the espresso and 2 oz of Licor 43 to a shaker with ice.
-                Shake hard until the tin feels cold.
-              </p>
-            </div>
-            <div
-              class="step-panel"
-              role="tabpanel"
-              id="method-serve"
-              aria-labelledby="tab-serve"
-              tabindex="0"
-              hidden
-            >
-              <h3>Pour it slowly.</h3>
-              <p>
-                Strain over fresh ice in a rocks glass, or into a chilled coupe.
-                Give the foam a moment to settle.
-              </p>
-            </div>
-            <details class="bar-notes">
-              <summary>
-                A few variations<span aria-hidden="true"></span>
-              </summary>
-              <p>
-                Try a pinch of cinnamon, smoke the glass, or add a splash of
-                tequila or brandy. A single coffee bean makes a good garnish.
-              </p>
-            </details>
-            <noscript
-              ><p>
-                Combine the espresso and Licor 43 in a shaker with ice. Shake
-                until cold, then strain over fresh ice or into a chilled coupe.
-              </p></noscript
-            >
-          </div>
+          <ol class="recipe-steps" role="list">
+            <li class="recipe-step">
+              <figure class="step-art" data-art="brew">
+                <img
+                  src="assets/brew.webp"
+                  alt="Twin streams of espresso fall from a brass portafilter into one stainless shot pitcher."
+                  width="1050"
+                  height="700"
+                  loading="lazy"
+                />
+                <canvas aria-hidden="true"></canvas>
+              </figure>
+              <div class="instruction">
+                <span class="step-number" aria-hidden="true">01</span>
+                <div>
+                  <h3>Pull the espresso.</h3>
+                  <p>
+                    Pull 2 oz of espresso into a small stainless shot pitcher.
+                    Decaf works just as well.
+                  </p>
+                </div>
+              </div>
+            </li>
+            <li class="recipe-step">
+              <figure class="step-art" data-art="mix">
+                <img
+                  src="assets/mix.webp"
+                  alt="Golden Licor 43 and dark espresso meet over ice in a clear shaker glass."
+                  width="1050"
+                  height="700"
+                  loading="lazy"
+                />
+                <canvas aria-hidden="true"></canvas>
+              </figure>
+              <div class="instruction">
+                <span class="step-number" aria-hidden="true">02</span>
+                <div>
+                  <h3>Mix over ice.</h3>
+                  <p>
+                    Fill the shaker glass with ice. Pour in the espresso and 2
+                    oz of Licor 43.
+                  </p>
+                </div>
+              </div>
+            </li>
+            <li class="recipe-step">
+              <figure class="step-art" data-art="shake">
+                <img
+                  src="assets/shake.webp"
+                  alt="A bartender shakes the iced espresso in a clear glass sealed into a brushed steel tin."
+                  width="1050"
+                  height="700"
+                  loading="lazy"
+                />
+                <canvas aria-hidden="true"></canvas>
+              </figure>
+              <div class="instruction">
+                <span class="step-number" aria-hidden="true">03</span>
+                <div>
+                  <h3>Give it a shake.</h3>
+                  <p>
+                    Seal the shaker with the tin. Shake hard until the outside
+                    feels cold and the espresso foams.
+                  </p>
+                </div>
+              </div>
+            </li>
+            <li class="recipe-step">
+              <figure class="step-art" data-art="serve">
+                <img
+                  src="assets/serve.webp"
+                  alt="A carajillo falls through a strainer over ice and builds a layer of golden crema."
+                  width="1050"
+                  height="700"
+                  loading="lazy"
+                />
+                <canvas aria-hidden="true"></canvas>
+              </figure>
+              <div class="instruction">
+                <span class="step-number" aria-hidden="true">04</span>
+                <div>
+                  <h3>Strain and sip.</h3>
+                  <p>
+                    Strain over fresh ice in a rocks glass, or into a chilled
+                    coupe. Let the crema settle.
+                  </p>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <aside class="bar-notes" aria-label="Recipe variations">
+            <h3>Variations</h3>
+            <p>
+              Try a pinch of cinnamon, smoke the glass, or add a splash of
+              tequila or brandy. A single coffee bean makes a good garnish.
+            </p>
+          </aside>
         </div>
       </section>
     </main>
     <footer>
-      <span>© Such a Great Drink, Inc.</span
-      ><a href="#cafe">Back to the café ↑</a>
-    </footer>
-    <aside class="mini-player" aria-label="Song player" hidden>
-      <button
-        class="mini-toggle"
-        type="button"
-        data-song-toggle
-        aria-label="Play Carajillo Carajillo"
+      <a class="footer-mark" href="#cafe"
+        ><svg aria-hidden="true"><use href="#i-sun" /></svg>Such a Great Drink,
+        Inc.</a
       >
-        <svg class="when-paused" aria-hidden="true"><use href="#i-play" /></svg>
-        <svg class="when-playing" aria-hidden="true">
-          <use href="#i-pause" />
-        </svg>
-      </button>
-      <div class="mini-track">
-        <span>Carajillo Carajillo</span
-        ><input
-          type="range"
-          data-song-range
-          aria-label="Song position"
-          min="0"
-          max="171"
-          value="0"
-        />
-      </div>
-      <span class="mini-time" data-song-elapsed>0:00</span>
-    </aside>
-    <p class="song-status" role="status" data-song-status></p>
-    <audio
-      id="song"
-      src="assets/carajillo-carajillo.mp3"
-      preload="metadata"
-    ></audio>
-    <noscript
-      ><audio
-        class="native-player"
-        controls
-        src="assets/carajillo-carajillo.mp3"
-        preload="none"
-        aria-label="Carajillo Carajillo"
-      ></audio>
-      <style>
-        .song-button,
-        .step-tabs,
-        .motion-toggle {
-          display: none;
-        }
-      </style></noscript
-    >
+      <a class="back-link" href="#cafe"
+        >Back to the café <span aria-hidden="true">↑</span></a
+      >
+    </footer>
   </body>
 </html>

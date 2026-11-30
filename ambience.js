@@ -897,18 +897,11 @@
     function paint(time) {
       brush.clearRect(0, 0, width, height);
       paintedLayers(time);
-      window.paintCafeDrink?.(
-        brush,
-        artwork,
-        artLeft,
-        artTop,
-        artWidth,
-        artHeight,
-        portrait,
-        time,
-        twilight,
-        nightPainting,
-      );
+      if (artwork?.naturalWidth && !motion.matches) {
+        window.paintCafeDrink?.(
+          brush, artLeft, artTop, artWidth, artHeight, portrait, time, twilight,
+        );
+      }
       eveningLights();
       water(time);
       birds(time);

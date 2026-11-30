@@ -27,11 +27,6 @@
       size: 0.45 + random() * 1.15,
       phase: random() * tau,
     }));
-    const petals = [
-      { offset: 0.11, height: 0.13, period: 23, color: "#e3a283" },
-      { offset: 0.62, height: 0.07, period: 29, color: "#edc5a0" },
-      { offset: 0.84, height: 0.24, period: 35, color: "#c97d65" },
-    ];
     const gulls = [
       { size: 0.65, offset: 0.18, lift: 0.009, phase: 1.7 },
       { size: 0.84, offset: 0.27, lift: -0.004, phase: 3.3 },
@@ -54,6 +49,7 @@
     let patchSource = "";
     let twilight = 0;
     let nightPainting = null;
+    let sunset = null;
 
     // These coordinates refer to the two paintings, before the responsive crop.
     const landscapeSet = {
@@ -71,7 +67,7 @@
             [0.638, 0.18],
             [0.586, 0.141],
           ],
-          travel: 0.014,
+          travel: 0.0068,
         },
         {
           box: [0.477, 0.136, 0.079, 0.141],
@@ -85,19 +81,8 @@
             [0.489, 0.275],
             [0.477, 0.205],
           ],
-          travel: 0.014,
-        },
-        {
-          box: [0.397, 0.345, 0.045, 0.098],
-          outline: [
-            [0.402, 0.347],
-            [0.433, 0.345],
-            [0.442, 0.382],
-            [0.426, 0.44],
-            [0.401, 0.443],
-            [0.398, 0.391],
-          ],
-          travel: 0.01,
+          flower: true,
+          travel: 0.0015,
         },
       ],
       wall: [0.024, 0.171, 0.34, 0.558],
@@ -138,17 +123,6 @@
           h: 0.228,
           travel: 0.0056,
         },
-        {
-          kind: "vine",
-          x: 0.531,
-          y: 0.096,
-          w: 0.185,
-          h: 0.182,
-          travel: 0.0061,
-        },
-        { kind: "vine", x: 0.626, y: 0.146, w: 0.071, h: 0.12, travel: 0.0057 },
-        { kind: "vine", x: 0.447, y: 0.206, w: 0.09, h: 0.17, travel: 0.0053 },
-        { kind: "vine", x: 0.405, y: 0.374, w: 0.056, h: 0.2, travel: 0.0042 },
         { kind: "cloth", x: 0.882, y: 0.71, w: 0.058, h: 0.15, travel: 0.0018 },
       ],
     };
@@ -166,7 +140,7 @@
             [0.56, 0.401],
             [0.492, 0.379],
           ],
-          travel: 0.022,
+          travel: 0.009,
         },
         {
           box: [0.296, 0.39, 0.123, 0.065],
@@ -179,20 +153,8 @@
             [0.336, 0.447],
             [0.3, 0.429],
           ],
-          travel: 0.021,
-        },
-        {
-          box: [0.106, 0.442, 0.151, 0.058],
-          outline: [
-            [0.109, 0.445],
-            [0.162, 0.442],
-            [0.221, 0.445],
-            [0.256, 0.463],
-            [0.248, 0.497],
-            [0.185, 0.5],
-            [0.113, 0.488],
-          ],
-          travel: 0.018,
+          flower: true,
+          travel: 0.002,
         },
       ],
       wall: [0.07, 0.048, 0.493, 0.174],
@@ -239,17 +201,6 @@
         },
         { kind: "vine", x: 0.079, y: 0.106, w: 0.148, h: 0.189, travel: 0.01 },
         { kind: "vine", x: 0.819, y: 0.11, w: 0.192, h: 0.152, travel: 0.008 },
-        { kind: "vine", x: 0.538, y: 0.323, w: 0.22, h: 0.101, travel: 0.011 },
-        { kind: "vine", x: 0.332, y: 0.37, w: 0.208, h: 0.108, travel: 0.01 },
-        { kind: "vine", x: 0.165, y: 0.445, w: 0.155, h: 0.079, travel: 0.009 },
-        {
-          kind: "vine",
-          x: 0.121,
-          y: 0.525,
-          w: 0.096,
-          h: 0.109,
-          travel: 0.0075,
-        },
         {
           kind: "cloth",
           x: 0.943,
@@ -279,6 +230,7 @@
       const w = plate.width;
       const h = plate.height;
       pen.drawImage(artwork, 0, 0, w, h);
+      sunset?.clear(pen, 0, 0, w, h);
       // Repaint hue and light separately, retaining the brushwork in the source.
       const hue = pen.createLinearGradient(0, 0, 0, h);
       hue.addColorStop(0, "#6a789c");
@@ -299,6 +251,8 @@
       pen.globalAlpha = 1;
       pen.fillStyle = dim;
       pen.fillRect(0, 0, w, h);
+      pen.globalCompositeOperation = "source-over";
+      sunset?.coolReflection(pen, w, h);
       // Leave the lamp-lit bar and the drink warm when the village cools down.
       pen.save();
       pen.translate(w * (portrait ? 0.67 : 0.734), h * (portrait ? 0.86 : 0.8));
@@ -312,6 +266,7 @@
       pen.fillRect(-1, -1, 2, 2);
       pen.restore();
       pen.globalCompositeOperation = "destination-over";
+      sunset?.clear(pen, 0, 0, w, h);
       pen.drawImage(artwork, 0, 0, w, h);
       return plate;
     }
@@ -435,12 +390,18 @@
 
     function sprigBend(spec, time, v) {
       const phase = spec.box[0] * 5.2;
-      const wind = 0.5 + 0.5 * Math.sin(time * 1.24 - phase * 0.71 + 1.35);
+      if (spec.flower) {
+        // Only the lowest bracts yield briefly. The flower heads and stem stay put.
+        const breeze = Math.pow(Math.max(0, Math.sin(time * 0.5 - phase)), 3);
+        const tip = spec.travel * artWidth * v ** 4 * breeze;
+        return [tip, -0.14 * tip];
+      }
+      const wind = 0.5 + 0.5 * Math.sin(time * 0.85 - phase * 0.71 + 1.35);
       const gust = wind * wind * (0.74 + 0.26 * Math.sin(time * 0.62 - phase));
       const tip = v * v * (2.15 - 1.15 * v);
       // A wave travels from the stem into the small leaves. The tips ring on
       // their own for a moment as the gust passes.
-      const angle = time * 2.18 - phase - v * 0.91;
+      const angle = time * 1.43 - phase - v * 0.91;
       const reach = 0.75 * spec.travel * artWidth;
       const x =
         reach *
@@ -488,7 +449,7 @@
           sx + sw * (0.84 - i * 0.19) + dx * 0.59,
           sy + sh * (0.24 + i * 0.13) + dy * 0.55,
         );
-        brush.rotate(0.78 - i * 0.13 + 0.028 * Math.sin(time * 1.36 - i));
+        brush.rotate(0.78 - i * 0.13 + 0.012 * Math.sin(time * 0.85 - i));
         brush.globalAlpha = (0.25 - i * 0.018) * (1 - twilight);
         brush.drawImage(rig.shade, -sw * 0.29, 0, sw * 0.43, sh * 0.38);
         brush.restore();
@@ -566,6 +527,7 @@
       if (source === patchSource) return;
       patchSource = source;
       nightPainting = null;
+      sunset = window.prepareCafeSunset?.(artwork, portrait);
       sprigs = set.sprigs.map(prepareSprig).filter(Boolean);
       patches = set.patches.map((patch) => ({
         ...patch,
@@ -650,7 +612,8 @@
         const sway =
           0.43 * Math.sin(time * 1.72 + phase - 1.75 * v) +
           gust * (0.91 + 0.36 * Math.sin(time * 3.86 + phase - 3 * v));
-        return patch.travel * artWidth * sway * (0.1 + 1.2 * v * v);
+        const reach = patch.travel * artWidth * (patch.kind === "vine" ? 0.6 : 1);
+        return reach * sway * (0.1 + 1.2 * v * v);
       };
 
       let from = bend(0);
@@ -691,6 +654,13 @@
     }
 
     function paintedLayers(time) {
+      const movingSun = sunset && time > 0;
+      const blend = smooth(time / 1.15);
+      if (movingSun) {
+        brush.globalAlpha = blend;
+        sunset.clear(brush, artLeft, artTop, artWidth, artHeight);
+        brush.globalAlpha = 1;
+      }
       if (twilight > 0 && artwork?.naturalWidth) {
         if (!nightPainting) {
           nightPainting = nightPlate();
@@ -703,6 +673,11 @@
         }
         brush.globalAlpha = twilight;
         brush.drawImage(nightPainting, artLeft, artTop, artWidth, artHeight);
+        brush.globalAlpha = 1;
+      }
+      if (movingSun && time < 21) {
+        brush.globalAlpha = blend;
+        sunset.draw(brush, artLeft, artTop, artWidth, artHeight, time / 21);
         brush.globalAlpha = 1;
       }
       for (const patch of patches) drawWind(patch, time);
@@ -870,28 +845,22 @@
       }
     }
 
-    function fallingPetals(time) {
-      for (const petal of petals) {
-        const progress = (time / petal.period + petal.offset) % 1;
-        const drift = time * 0.58 + petal.offset * tau;
-        const x = width * (0.97 - progress * 0.91 + 0.022 * Math.sin(drift));
-        const y =
-          height * (petal.height + 0.55 * progress + 0.018 * Math.cos(drift));
-        const size = Math.max(2.6, Math.min(4.5, width * 0.0046));
-        brush.globalAlpha =
-          0.57 * Math.min(1, progress * 9, (1 - progress) * 8);
-        brush.fillStyle = petal.color;
-        brush.save();
-        brush.translate(x, y);
-        brush.rotate(drift + 0.58 * Math.sin(drift));
-        brush.scale(0.35 + Math.abs(Math.sin(drift * 0.62)) * 0.65, 1);
-        brush.beginPath();
-        brush.moveTo(-size, 0);
-        brush.quadraticCurveTo(-size * 0.17, -size, size, -size * 0.25);
-        brush.quadraticCurveTo(size * 0.35, size * 0.89, -size, 0);
-        brush.fill();
-        brush.restore();
-      }
+    function fallingPetal(time) {
+      const age = (time % 46) - 11;
+      if (age < 0 || age >= 4.5) return;
+      const p = age / 4.5;
+      const x = (portrait ? 0.224 : 0.42) + 0.035 * p + 0.007 * Math.sin(p * tau);
+      const y = (portrait ? 0.469 : 0.423) + 0.063 * p;
+      const size = Math.min(2.3, Math.max(1.1, artWidth * 0.002));
+      brush.save();
+      brush.translate(artLeft + artWidth * x, artTop + artHeight * y);
+      brush.rotate(p * 3.7);
+      brush.fillStyle = "#b16170";
+      brush.globalAlpha = Math.sin(p * Math.PI) * 0.55;
+      brush.beginPath();
+      brush.ellipse(0, 0, size, size * (0.24 + 0.24 * Math.abs(Math.cos(p * tau))), 0, 0, tau);
+      brush.fill();
+      brush.restore();
     }
 
     function paint(time) {
@@ -908,7 +877,7 @@
       brush.globalAlpha = 1;
       steam(time);
       dust(time);
-      fallingPetals(time);
+      fallingPetal(time);
       brush.globalAlpha = 1;
     }
 
@@ -955,11 +924,8 @@
       if (delta >= 1000 / 30) {
         const seconds = Math.min(delta / 1000, 0.1);
         elapsed += seconds;
-        // A long independent loop gives the village a brief blue hour.
-        // The first twenty seconds stay in full golden light.
-        twilight =
-          0.93 *
-          smooth(((1 - Math.cos((elapsed * tau) / 300)) / 2 - 0.045) / 0.955);
+        // Follow the setting sun into blue hour, then let the village stay lit.
+        twilight = 0.95 * smooth(elapsed / 32);
         paint(elapsed);
         previous = now;
       }
